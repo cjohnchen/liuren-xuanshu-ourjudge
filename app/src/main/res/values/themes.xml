@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Xuanshu.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.LiurenTianshu.Base" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">serif</item>
         <item name="android:windowBackground">@drawable/splash_bg</item>
         <item name="android:windowNoTitle">true</item>
@@ -13,5 +13,5 @@
         <item name="android:windowDisablePreview">false</item>
     </style>
 
-    <style name="Theme.Xuanshu" parent="Theme.Xuanshu.Base" />
+    <style name="Theme.LiurenTianshu" parent="Theme.LiurenTianshu.Base" />
 </resources>

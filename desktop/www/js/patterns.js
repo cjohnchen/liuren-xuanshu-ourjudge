@@ -1,4 +1,4 @@
-/* 大六壬·玄枢 —— 课体/课格/毕法目录与自动识格
+/* 六壬天枢 —— 课体/课格/毕法目录与自动识格
  * 由 catalog_kejing.py / catalog_ge.py / catalog_bifa.py 生成，勿手改目录段。
  * XSP.CATALOG 303 条；XSP.detect(pan) 返回盘面可识别的格；XSP.lookup(name)。
  */

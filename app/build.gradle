@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.qoder.liuren'
+    namespace 'com.ourjudge.liurentianshu'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.qoder.liuren'
+        applicationId 'com.ourjudge.liurentianshu'
         minSdk 24
         targetSdk 34
         versionCode 46

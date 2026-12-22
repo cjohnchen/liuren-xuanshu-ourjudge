@@ -6,13 +6,13 @@ const fs = require('fs');
 const { fileURLToPath } = require('url');
 
 const APP_VERSION = require('./package.json').version;
-const APP_NAME = '大六壬·玄枢';
+const APP_NAME = '六壬天枢';
 const WWW_DIR = path.join(__dirname, 'www');
 const INDEX_FILE = path.join(WWW_DIR, 'index.html');
 const ICON = path.join(__dirname, 'build', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 const DESKTOP_CSS_FILE = path.join(__dirname, 'desktop.css');
 
-app.setName('Xuanshu');
+app.setName('LiurenTianshu');
 app.setAppUserModelId('com.qoder.liuren.desktop');
 
 let mainWindow = null;
@@ -109,7 +109,7 @@ async function handleAiRequest(sender, id, url, key, body) {
         'Content-Type': 'application/json; charset=utf-8',
         'Accept': 'application/json',
         'Authorization': 'Bearer ' + String(key || ''),
-        'User-Agent': 'Xuanshu/' + APP_VERSION + ' Windows'
+        'User-Agent': 'LiurenTianshu/' + APP_VERSION + ' Windows'
       },
       body: String(body == null ? '' : body),
       signal: controller.signal,
@@ -181,10 +181,10 @@ function buildMenu() {
     {
       label: '帮助',
       submenu: [
-        { label: '关于大六壬·玄枢', click: function () {
+        { label: '关于六壬天枢', click: function () {
           dialog.showMessageBox(mainWindow, {
             type: 'info',
-            title: '关于大六壬·玄枢',
+            title: '关于六壬天枢',
             message: APP_NAME + '  ' + APP_VERSION + ' Windows 桌面版',
             detail: '离线六壬排盘、象解、1764 古案与可选 AI 深读。\n\n' +
               '传统术数仅供文化研究与参考，不构成医疗、法律、投资、婚恋、胎产等现实决策建议。\n\n' +
@@ -226,9 +226,9 @@ function createWindow() {
     try { css = fs.readFileSync(DESKTOP_CSS_FILE, 'utf8'); } catch (e) {}
     mainWindow.webContents.executeJavaScript(
       "(function(){" +
-        "var old=document.getElementById('xuanshu-desktop-style');" +
+        "var old=document.getElementById('liurentianshu-desktop-style');" +
         "if(old&&old.parentNode)old.parentNode.removeChild(old);" +
-        "var s=document.createElement('style');s.id='xuanshu-desktop-style';" +
+        "var s=document.createElement('style');s.id='liurentianshu-desktop-style';" +
         "s.textContent=" + JSON.stringify(css) + ";" +
         "document.head.appendChild(s);" +
         "document.body.classList.add('desktop-app');" +
@@ -320,13 +320,13 @@ ipcMain.on('file:save-backup', async function (event, fileName, text) {
     .replace(/[\\/:*?"<>|\r\n\t]/g, ' ')
     .trim()
     .slice(0, 80);
-  if (!base) base = 'xuanshu-backup.json';
+  if (!base) base = 'liurentianshu-backup.json';
   if (!/\.json$/i.test(base)) base += '.json';
   const result = await dialog.showSaveDialog(win, {
     title: '导出备份',
     defaultPath: path.join(app.getPath('documents'), base),
     filters: [
-      { name: '玄枢备份', extensions: ['json'] },
+      { name: '六壬天枢备份', extensions: ['json'] },
       { name: '所有文件', extensions: ['*'] }
     ]
   });

@@ -1,4 +1,4 @@
-package com.qoder.liuren;
+package com.ourjudge.liurentianshu;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;

@@ -1,4 +1,4 @@
-/* 大六壬·玄枢 —— 界面与交互
+/* 六壬天枢 —— 界面与交互
  * 依赖：data/jieqi.js、js/engine.js（XS）、js/analyze.js（XSA）
  */
 (function () {
@@ -1598,16 +1598,16 @@
     '10. 不使用表格，不下绝对化结论，传统术数仅供文化研究与参考，不替代医疗、法律、投资、婚恋、胎产等专业意见（涉及此类事项请提示咨询专业人士）；' +
     '11. 正文约800–1200字，用 Markdown 小标题；开篇六项硬检行与判前七填行不计入字数。';
 
-  var AI_SYSTEM = '你是「大六壬·玄枢」的传统术数解读助手。\n\n' + AI_PRINCIPLES + '\n\n' + AI_OUTPUT_REQUIREMENTS;
+  var AI_SYSTEM = '你是「六壬天枢」的传统术数解读助手。\n\n' + AI_PRINCIPLES + '\n\n' + AI_OUTPUT_REQUIREMENTS;
 
-  var AI_JUDGE_PREFIX = '你是「大六壬·玄枢」的传统术数解读助手。\n\n' + AI_PRINCIPLES + '\n\n' +
+  var AI_JUDGE_PREFIX = '你是「六壬天枢」的传统术数解读助手。\n\n' + AI_PRINCIPLES + '\n\n' +
     '下面附上传统六壬断课判据文档，供你把握判断顺序、取用规则、口诀与分门断法。' +
     '文档中提到的本地脚本、文件、命令行、批处理、python 等工具在本应用中一律不可用，请勿调用、模拟或输出命令；只采用其中的断法、象义与判断顺序。\n\n';
   var AI_JUDGE_SUFFIX = '\n\n【应用输出要求】\n' + AI_OUTPUT_REQUIREMENTS +
     '\n请直接输出断课正文，不要复述判据文档，不要输出命令行或代码块。';
 
   var AI_SHAO_SYSTEM = [
-    '你是「大六壬·玄枢」的邵案断语拟写助手。你的唯一任务：把用户给出的「已有 AI 断课」综合改写成宋代邵彦和《壬占汇选》邵案体的简断。只学其体格与笔法，不重新起课，不改原有结论与把握，不新增原有断课没有的象义、神煞或应期。',
+    '你是「六壬天枢」的邵案断语拟写助手。你的唯一任务：把用户给出的「已有 AI 断课」综合改写成宋代邵彦和《壬占汇选》邵案体的简断。只学其体格与笔法，不重新起课，不改原有结论与把握，不新增原有断课没有的象义、神煞或应期。',
     '',
     '【邵案断语风格与要素】',
     '1. 先断后课，起笔直截：第一句即下断语，直点成败、吉凶、得失、名次、日期、方位、归期或数目；不用「可能」「建议」「综合来看」等现代商量语。断语之后紧接课理，以「盖」「缘」「以…故也」带出，不必另起标题。',
@@ -2092,7 +2092,7 @@
     };
     var txt = JSON.stringify(data, null, 2);
     var d = new Date();
-    var name = 'xuanshu-backup-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
+    var name = 'liurentianshu-backup-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
       '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json';
     saveTextFile(name, txt, 'application/json');
   }
@@ -2241,7 +2241,7 @@
         full: full
       };
       var d = new Date();
-      var name = 'xuanshu-prompts-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
+      var name = 'liurentianshu-prompts-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
         '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json';
       saveTextFile(name, JSON.stringify(data, null, 2), 'application/json');
     }).catch(function () {
