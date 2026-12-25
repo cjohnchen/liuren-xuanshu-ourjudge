@@ -10,8 +10,8 @@ android {
         applicationId 'com.ourjudge.liurentianshu'
         minSdk 24
         targetSdk 34
-        versionCode 46
-        versionName '1.4.26'
+        versionCode 48
+        versionName '1.4.28'
     }
 
     buildTypes {
