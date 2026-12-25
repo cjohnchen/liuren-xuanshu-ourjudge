@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.4.28';
+  var APP_VERSION = '2.0.0';
   var XS = window.XS;
   var XSA = window.XSA;
   var XST = window.XST;

@@ -215,6 +215,8 @@ try {
 } catch (e) { promptCoreTxt = ''; promptFullTxt = ''; }
 check('袖里乾坤补格三则已入核心与全量', !!promptCoreTxt && !!promptFullTxt &&
   ['取用五法（起手先定「这事该看哪」）', '袖里乾坤补格三则', '贵神幕日格', '贵覆干支格', '鬼德格', '三合为鬼格'].every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
+check('袖里乾坤占类补格三则已入核心与全量', !!promptCoreTxt && !!promptFullTxt &&
+  ['吊孝盖妻头格', '蛇虎乘丁格', '人宅俱祸格', '病符生支'].every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 check('墓派别口径统一（五行墓正断/十干墓只对照）', !!promptCoreTxt && !!promptFullTxt &&
   ['十干派只作括号对照，不作断', '辛日：**巳长生'].every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)) &&
   promptFullTxt.includes('墓只认五行墓（木墓未）') && promptFullTxt.includes('墓以五行墓为正断（木墓未）') &&
@@ -273,8 +275,8 @@ check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/p
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('1.4.28 关于版本', /v1\.4\.28/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '1\.4\.28';/.test(appSrc) && /内置判据库 1\.4\.28/.test(htmlSrc));
+check('2.0.0 关于版本', /v2\.0\.0/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.0\.0';/.test(appSrc) && /内置判据库 2\.0\.0/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
