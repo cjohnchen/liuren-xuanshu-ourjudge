@@ -286,6 +286,8 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties
 
 产物：`app/build/outputs/apk/release/app-release-unsigned.apk`
 
+> 打包前清理：`assembleRelease` 会先执行 `cleanAssetBaks` 任务，删除 `app/src/main/assets` 与 `app/build/intermediates` 下遗留的 `*.bak*`（历史备份 `prompts.js.bak-p2-103111` 曾被打进 APK）。首次打包或怀疑有残留时先跑一遍 `./gradlew clean`。
+
 签名（本仓库不包含发布密钥，请使用你自己的 keystore）：
 
 ```bash
@@ -309,7 +311,7 @@ npm install
 npm run package:win
 ```
 
-产物：`dist/win/Xuanshu-win32-x64/Xuanshu.exe`，整个目录压缩后即为免安装绿色版；分发给用户后解压双击 `Xuanshu.exe` 即可。`desktop/www` 为 Android Web 资产的副本，更新前端后重新同步：
+产物：`dist/win/Xuanshu-win32-x64/Xuanshu.exe`，整个目录压缩后即为免安装绿色版；分发给用户后解压双击 `Xuanshu.exe` 即可。`package:win` 会先执行 `clean:bak`，清理 `desktop/www` 与 `desktop` 目录下遗留的 `*.bak*`，打包时也会忽略 `.bak` 文件。`desktop/www` 为 Android Web 资产的副本，更新前端后重新同步：
 
 ```bash
 rm -rf desktop/www

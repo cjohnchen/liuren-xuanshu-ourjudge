@@ -32,3 +32,25 @@ android {
         }
     }
 }
+
+// 打包前清理：assets 与中间产物中遗留的 *.bak*（如 prompts.js.bak-p2-103111）曾被打进 APK。
+// 只删备份文件，不动正式资产；合并资产与预构建任务都先跑这一步。
+tasks.register('cleanAssetBaks') {
+    doLast {
+        def roots = ['src/main/assets', "${project.buildDir}/intermediates"]
+        roots.each { root ->
+            def dir = file(root)
+            if (dir.exists()) {
+                delete fileTree(dir) {
+                    include '**/*.bak', '**/*.bak-*', '**/*.bak.*'
+                }
+            }
+        }
+    }
+}
+
+tasks.configureEach { t ->
+    if (t.name == 'preBuild' || t.name ==~ /merge.*Assets/) {
+        t.dependsOn 'cleanAssetBaks'
+    }
+}
