@@ -435,6 +435,9 @@ const jxAll = window.CASES.filter((c) => c.src === '镜雪');
 check('镜雪案例 422 全收', jxAll.length === 422 && jxAll.every((c) => c.id && c.q && c.text && c.day && c.jiang && c.shi && c.jian && c.ch) && new Set(window.CASES.map((c) => c.id)).size === window.CASES.length, 'count=' + jxAll.length);
 check('镜雪来源筛选与徽章', appSrc.includes("'镜雪': 'src-jx'") && appSrc.includes("'现壬', '镜雪'") && htmlSrc.includes('镜雪 422') && htmlSrc.includes('共 2818 案') && fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8').includes('.badge.src-jx'));
 
+const cat14 = (typeof XSA !== 'undefined' && XSA.CATS ? XSA.CATS.map((c) => c.id) : []);
+check('案例分门＝最新十四门', cat14.length === 14 && window.CASES.every((c) => cat14.includes(c.cat)) && cat14.every((k) => window.CASES.some((c) => c.cat === k)), JSON.stringify([...new Set(window.CASES.map((c) => c.cat))]));
+check('案例分门筛选与十四门一致', appSrc.includes("'通用': '通用', '终身': '终身'") && appSrc.includes("'胎产', '天时'];") && /CASE_CAT_KEYS = \['通用', '终身'/.test(appSrc) && appSrc.includes("state.caseCat !== '全部' && c.cat !== state.caseCat"));
 console.log('== 十四门类 ==');
 for (const cat of XSA.CATS) {
   const r = XSA.analyze(pan, cat.id);
