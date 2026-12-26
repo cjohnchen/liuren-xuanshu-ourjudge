@@ -1,5 +1,7 @@
 # 大六壬·玄枢（我方判据版）· liuren-xuanshu-ourjudge
 
+> 当前版本 **v2.2.0**（versionCode 51，2026-12-26）——判据库 **v3.11**（47 象典 v2.5：字→象 10542 条／合象 1757 条；袖里乾坤·起手补漏 17 项）。
+
 > 本仓库以天枢「大六壬·玄枢」1.4.25 为界面/内核/案例基底，AI 断课改用我方 4.0 判据体系。天枢原项目见 cjohnchen/tianshu。
 
 ## 本版与天枢原版的差异（仅断课方法）
@@ -7,7 +9,7 @@
 - **判据**：`assets/www/data/prompts.js`、`desktop/www/data/prompts.js` 由天枢自带判据替换为**我方 4.0 判据**（PROMPT_CORE / PROMPT_FULL / PROMPT_ORACLE 三段，含凡占总诀、十八门看法细目、十八门类神诸煞、寻源编五卡）。
 - **断课拼装**：`app.js` 的 `aiSystemFor()` 改为我方拼装 = principles 12 条铁律 + 判据正文 + ORACLE 恒拼 + 课体辞典（`pattern-digest.js`，新增）+ 输出顺序。
 - **旁路天枢硬检**：`XST.checkOutput` 已旁路（`if (false && ...)`），断课首轮结果即为最终结果，不再被天枢「六项硬检/十四项格式」二次改写。
-- **版本**：Android `versionCode 49 / versionName 2.0.0`（包名 com.ourjudge.liurentianshu）；Windows 为 Electron 便携版。
+- **版本**：Android `versionCode 51 / versionName 2.2.0`（包名 com.ourjudge.liurentianshu）；Windows 为 Electron 便携版。
 
 界面、起课、盘面、案例（全量 2396 案）、我的等功能**全部保持天枢原样**，我方原版仓库与 APK 不受影响。
 
