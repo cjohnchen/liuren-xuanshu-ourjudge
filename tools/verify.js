@@ -268,6 +268,8 @@ const oldBatchDedup = ['旧批带门边界例证层（第一至七批，已去�
 check('旧七批正文已去重降级', !!promptCoreTxt && !!promptFullTxt && oldBatchDedup.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)) && !promptCoreTxt.includes('2026-12-16 现壬辑录盲测第五批（24 案）修订：八条带门边界**') && !promptCoreTxt.includes('失门三硬不齐≠能找到（再重申）') && !promptCoreTxt.includes('175 德禄发用赢 1900') && !promptFullTxt.includes('175 德禄发用赢 1900'));
 const sevenFill = ['## 〇、总原则（每课必守，先于一切）', '判前强制七填', '①门与命题', '②定位三行', '③归象定向', '④课体本课读作', '⑤两路合参', '⑥反证', '⑦末传结局', '非二值题按题型落栏'];
 check('判前强制七填已入核心与全量', !!promptCoreTxt && !!promptFullTxt && sevenFill.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
+const seventh2 = ['无硬否≠三证齐', 'yhat 取不成、p 0.42–0.48', '43_条款级标签表', '条级覆盖＞节默认＞无则 C', '边界裁定（19 条）', 'RG02 财·成事型', 'RG23 婚：交车克', 'RG28 病：末传绝'];
+check('三证不齐落档与43标签表已入核心与全量', !!promptCoreTxt && !!promptFullTxt && seventh2.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const taiWords = ['胎产门·怀没怀', '胎神干胎／支胎两路并列', '没怀四路', '至少两路独立同指', '空而见合仍作已结胎', '不是有孕的证据', '单见子孙现'];
 check('胎产门·怀没怀已入核心与全量', !!promptCoreTxt && !!promptFullTxt && taiWords.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 check('B0/谋望否决已加触发与解法边界', promptFullTxt.includes('### B0 门内第一否决（仅限下表') && promptFullTxt.includes('表外单一凶素／过程煞不得越级一票否决') && promptFullTxt.includes('限下列两条明文触发，属门内第一否决'));
