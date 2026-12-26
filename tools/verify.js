@@ -430,7 +430,10 @@ const xrAll = window.CASES.filter((c) => c.src === '现壬');
 check('现壬案例 485 全收', xrAll.length === 485 && xrAll.every((c) => c.id && c.q && c.text && c.day && c.jiang && c.shi && c.jian && c.ch) && new Set(window.CASES.map((c) => c.id)).size === window.CASES.length, 'count=' + xrAll.length);
 const xr = verifyGroup('现壬', (c) => c.src === '现壬', { total: 485 });
 check('现壬回验 477/485', xr.ok === 477 && xr.bad === 3 && xr.shOk === 52 && xr.shDiff === 5, 'ok=' + xr.ok + ' bad=' + xr.bad + ' sh=' + xr.shOk + '/' + (xr.shOk + xr.shDiff));
-check('现壬来源筛选与徽章', appSrc.includes("'现壬': 'src-xr'") && appSrc.includes("'冯案', '现壬'") && htmlSrc.includes('现壬 485') && htmlSrc.includes('共 2396 案') && htmlSrc.includes('case-count">2396'));
+check('现壬来源筛选与徽章', appSrc.includes("'现壬': 'src-xr'") && appSrc.includes("'冯案', '现壬'") && htmlSrc.includes('现壬 485') && htmlSrc.includes('共 2818 案') && htmlSrc.includes('case-count">2818'));
+const jxAll = window.CASES.filter((c) => c.src === '镜雪');
+check('镜雪案例 422 全收', jxAll.length === 422 && jxAll.every((c) => c.id && c.q && c.text && c.day && c.jiang && c.shi && c.jian && c.ch) && new Set(window.CASES.map((c) => c.id)).size === window.CASES.length, 'count=' + jxAll.length);
+check('镜雪来源筛选与徽章', appSrc.includes("'镜雪': 'src-jx'") && appSrc.includes("'现壬', '镜雪'") && htmlSrc.includes('镜雪 422') && htmlSrc.includes('共 2818 案') && fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8').includes('.badge.src-jx'));
 
 console.log('== 十四门类 ==');
 for (const cat of XSA.CATS) {

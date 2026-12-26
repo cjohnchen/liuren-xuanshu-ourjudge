@@ -98,7 +98,7 @@
     '失': '失物', '讼': '官讼', '宅': '家宅', '胎': '胎产', '天时': '天时', '其他': '其他'
   };
   var CASE_CAT_KEYS = ['财', '婚', '病', '官', '试', '行', '失', '讼', '宅', '胎', '天时', '其他'];
-  var SRC_CLASS = { '邵案': 'src-shao', '神言易': 'src-sy', '汇选': 'src-hx', '冯案': 'src-feng', '现壬': 'src-xr' };
+  var SRC_CLASS = { '邵案': 'src-shao', '神言易': 'src-sy', '汇选': 'src-hx', '冯案': 'src-feng', '现壬': 'src-xr', '镜雪': 'src-jx' };
   var FEEDBACK_LABEL = { pending: '待观察', hit: '应验', partial: '部分应验', miss: '不应验', unknown: '存疑' };
 
   var KEY_SHA = {
@@ -2693,7 +2693,7 @@
 
   function renderCaseFilters() {
     var srcBox = $('#case-src'), catBox = $('#case-cat');
-    var srcs = ['全部', '邵案', '神言易', '汇选', '冯案', '现壬'];
+    var srcs = ['全部', '邵案', '神言易', '汇选', '冯案', '现壬', '镜雪'];
     if (srcBox) {
       srcBox.innerHTML = srcs.map(function (s) {
         return '<button type="button" class="filter-chip' + (state.caseSrc === s ? ' active' : '') +
