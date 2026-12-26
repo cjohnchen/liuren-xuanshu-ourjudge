@@ -194,8 +194,8 @@ check('AI 断课 temperature=0.1', (appSrc.match(/temperature: 0\.1, think: true
 check('AI 输出强制课体课格细读', /必须写「### 课体课格细读」/.test(appSrc) && /本课读作＝＿（写明被空／墓／破／冲／乘将／临位／生克哪一样改写）/.test(appSrc) && /课体课格细读：先认门，再读课体课格/.test(appSrc) && /义随门（铸印／昴星／别责／斩关）先定门义再压/.test(appSrc) && /接不上本门第一读写「未用」/.test(appSrc));
 const trigSrc = fs.readFileSync(path.join(wwwDir, 'js/triggers.js'), 'utf8');
 check('本地硬检提示同步六项', /正文在六项硬检后/.test(trigSrc) && !/四项硬检/.test(trigSrc) && /明文\|第一否决/.test(trigSrc) && !/起算/.test(trigSrc));
-check('AI 输出强制六项硬检', /正文开头先逐行写出「六项硬检」六行/.test(appSrc) && /命题卡：主问＝…｜对象＝…｜阶段＝…｜子问＝…｜分项＝…/.test(appSrc) && /三态：第一否决＝成立／不成立／不适用｜核心位＝…｜核心判＝成／不成／未定/.test(appSrc) && /候选表：应期＝…｜位置＝…｜数量＝…｜类型＝…｜时／事分读＝…/.test(appSrc) && /校准：方向＝…｜基率＝…｜调整＝…｜p＝…｜低p依据＝…/.test(appSrc) && /类神旁线：本问类神＝…｜旁线＝…｜未取类神＝…/.test(appSrc) && /另一读：反向读＝…｜取舍因＝…/.test(appSrc) && /与校准行一致/.test(appSrc) && /时间词时，应期不得写不适用或「无」/.test(appSrc));
-check('AI 输出强制判前七填', /逐行写出「判前强制七填」七行/.test(appSrc) && /七填①门与命题：本门＝…｜主问＝…｜明问要件＝…｜命题原话＝…｜命题类型＝…｜基率＝…/.test(appSrc) && /七填②定位三行：甲＝…｜乙＝…｜关窍＝…｜取舍＝…/.test(appSrc) && /七填③归象定向：yhat＝…/.test(appSrc) && /七填④课体本课读作：课体＝…｜本课读作＝…｜只压结构还是压吉凶＝…/.test(appSrc) && /七填⑤两路合参：主判据＝…｜独立合参＝…｜硬否三态＝成立／不成立／不适用/.test(appSrc) && /七填⑥反证：反面证据＝…｜与正面两相比较＝…/.test(appSrc) && /七填⑦末传结局：末传＝…｜空／冲／实／墓＝…｜本门收束与应期＝…｜应期候选＝…/.test(appSrc) && /开篇六项硬检行与判前七填行不计入字数/.test(appSrc));
+check('AI 输出强制六项硬检', /入手八行之后，再逐行写出「六项硬检」六行/.test(appSrc) && /命题卡：主问＝…｜对象＝…｜阶段＝…｜子问＝…｜分项＝…/.test(appSrc) && /三态：第一否决＝成立／不成立／不适用｜核心位＝…｜核心判＝成／不成／未定/.test(appSrc) && /候选表：应期＝…｜位置＝…｜数量＝…｜类型＝…｜时／事分读＝…/.test(appSrc) && /校准：方向＝…｜基率＝…｜调整＝…｜p＝…｜低p依据＝…/.test(appSrc) && /类神旁线：本问类神＝…｜旁线＝…｜未取类神＝…/.test(appSrc) && /另一读：反向读＝…｜取舍因＝…/.test(appSrc) && /与校准行一致/.test(appSrc) && /时间词时，应期不得写不适用或「无」/.test(appSrc));
+check('AI 输出强制判前七填', /逐行写出「判前强制七填」七行/.test(appSrc) && /七填①门与命题：本门＝…｜主问＝…｜明问要件＝…｜命题原话＝…｜命题类型＝…｜基率＝…/.test(appSrc) && /七填②定位三行：甲＝…｜乙＝…｜关窍＝…｜取舍＝…/.test(appSrc) && /七填③归象定向：yhat＝…/.test(appSrc) && /七填④课体本课读作：课体＝…｜本课读作＝…｜只压结构还是压吉凶＝…/.test(appSrc) && /七填⑤两路合参：主判据＝…｜独立合参＝…｜硬否三态＝成立／不成立／不适用/.test(appSrc) && /七填⑥反证：反面证据＝…｜与正面两相比较＝…/.test(appSrc) && /七填⑦末传结局：末传＝…｜空／冲／实／墓＝…｜本门收束与应期＝…｜应期候选＝…/.test(appSrc) && /开篇入手八行、六项硬检行与判前七填行不计入字数/.test(appSrc));
 check('1.2.5 断前背景确认', /aiContextQuestions/.test(appSrc) && /openAiContextDialog/.test(appSrc) && /用户补充背景/.test(appSrc) && /断前背景确认/.test(appSrc));
 check('1.2.5 案例应验反馈与判据版本', /openFeedbackSaved/.test(appSrc) && /promptVersionLabel/.test(appSrc) && /methodNoteForPan/.test(appSrc) && /应验反馈/.test(appSrc));
 check('邵案断语提示词', /var AI_SHAO_SYSTEM =/.test(appSrc) && /邵案断语拟写助手/.test(appSrc) && /先断后课，起笔直截/.test(appSrc) && /课理成链/.test(appSrc) && /类神直指/.test(appSrc) && /分程与救应/.test(appSrc) && /应期有法/.test(appSrc) && /不改原有结论与把握/.test(appSrc) && /不新增原有断课没有的象义、神煞或应期/.test(appSrc) && /首句为总断/.test(appSrc));
@@ -270,8 +270,9 @@ const sevenFill = ['## 〇、总原则（每课必守，先于一切）', '判�
 check('判前强制七填已入核心与全量', !!promptCoreTxt && !!promptFullTxt && sevenFill.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const seventh2 = ['无硬否≠三证齐', 'yhat 取不成、p 0.42–0.50', '无强反证 0.65–0.85', '幅度校准', '43_条款级标签表', '条级覆盖＞节默认＞无则 C', '边界裁定（19 条）', 'RG02 财·成事型', 'RG23 婚：交车克', 'RG28 病：末传绝', '校准与两门门槛（全量 317 案）', '押不成门槛复核'];
 check('三证不齐落档与43标签表已入核心与全量', !!promptCoreTxt && !!promptFullTxt && seventh2.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
-const xingshi = ['入手层（2026-12-26 立', '形 → 落事（问什么＋现实情况，定门定类）→ 字象（逐字落位）→ 类（核验）→ 象 → 断成败 → 办法', '有门有类才有象', '字象（逐字落位）', '现况只作填位、定段、验门，不当结论', '⑪形事象断', '形写不出＝停', '类神不得写在形前', '谁对谁做了什么', '怎么办＝', '47_象典_门类坐标', '47` 象典：坐标＋案例归纳＋神煞起例；字样取多读需取舍', 'v2.5 合编', '合象＝组合→象', '1322', '起手补漏', '十二长生/五行墓', '谋望/来意/比赛', '神煞起例', '旬尾'];
+const xingshi = ['入手层（2026-12-26 立', '形 → 落事（问什么＋现实情况，定门定类）→ 字象（逐字落位）→ 类（核验）→ 象 → 断成败 → 办法', '有门有类才有象', '字象（逐字落位）', '现况只作填位、定段、验门，不当结论', '⑪形事象断', '形写不出＝停', '类神不得写在形前', '谁对谁做了什么', '怎么办＝', '47_象典_门类坐标', '47` 象典：坐标＋案例归纳＋神煞起例；字样取多读需取舍', 'v2.5 合编', '合象＝组合→象', '1322', '起手补漏', '入手八行', '十二长生/五行墓', '谋望/来意/比赛', '神煞起例', '旬尾'];
 check('形事类象断入手层已入核心与全量', !!promptCoreTxt && !!promptFullTxt && xingshi.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
+check('AI断课输出首段＝入手八行（在六项硬检之前）', /0\. 正文第一段必须先写「入手八行」/.test(appSrc) && /形写不出＝停/.test(appSrc) && appSrc.indexOf('0. 正文第一段必须先写「入手八行」') > 0 && appSrc.indexOf('0. 正文第一段必须先写「入手八行」') < appSrc.indexOf('1. 入手八行之后，再逐行写出「六项硬检」'));
 const taiWords = ['胎产门·怀没怀', '胎神干胎／支胎两路并列', '没怀四路', '至少两路独立同指', '空而见合仍作已结胎', '不是有孕的证据', '单见子孙现'];
 check('胎产门·怀没怀已入核心与全量', !!promptCoreTxt && !!promptFullTxt && taiWords.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 check('B0/谋望否决已加触发与解法边界', promptFullTxt.includes('### B0 门内第一否决（仅限下表') && promptFullTxt.includes('表外单一凶素／过程煞不得越级一票否决') && promptFullTxt.includes('限下列两条明文触发，属门内第一否决'));
@@ -279,8 +280,8 @@ check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/p
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.0 关于版本', /v2\.2\.0/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.0';/.test(appSrc) && /内置判据库 2\.2\.0/.test(htmlSrc));
+check('2.2.1 关于版本', /v2\.2\.1/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.1';/.test(appSrc) && /内置判据库 2\.2\.1/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
