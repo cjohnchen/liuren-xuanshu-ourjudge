@@ -79,12 +79,12 @@ const ketiOut = '### 课体课格细读\n课体＝' + panNM.keti + '｜档位＝
 const hardOut = '命题卡：主问＝测试问题是否成立｜对象＝本人｜阶段＝当前｜子问＝无｜分项＝不适用\n' +
   '三态：第一否决＝不适用｜核心位＝本门核心成败位：盘面测试事实｜核心判＝未定\n' +
   '候选表：应期＝不适用｜位置＝不适用｜数量＝不适用｜类型＝不适用｜时／事分读＝不适用\n' +
-  '校准：起点＝无，按 0.5｜调整＝无证据，不调整｜p＝0.5｜低p依据＝不适用\n' +
+  '校准：方向＝押成（测试归象）｜基率＝无，按 0.5｜调整＝无证据，不调整｜p＝0.5｜低p依据＝不适用\n' +
   '类神旁线：本问类神＝测试类神｜旁线＝无｜未取类神＝无\n' +
   '另一读：反向读＝测试反向读｜取舍因＝测试取舍因\n' +
   '七填①门与命题：本门＝财运｜主问＝测试问题是否成立｜明问要件＝测试要件｜命题原话＝测试原话｜命题类型＝二值｜基率＝无，按 0.5\n' +
   '七填②定位三行：甲＝测试（干支）｜乙＝无｜关窍＝测试关窍｜取舍＝取甲舍乙\n' +
-  '七填③先验锚定：p 起点＝0.5\n' +
+  '七填③归象定向：yhat＝押成｜基率＝无（只作刻度）\n' +
   '七填④课体本课读作：课体＝测试课体｜本课读作＝测试读作｜只压结构还是压吉凶＝只压结构不压吉凶\n' +
   '七填⑤两路合参：主判据＝测试判据｜独立合参＝测试合参｜硬否三态＝不适用\n' +
   '七填⑥反证：反面证据＝测试反证｜与正面两相比较＝正强反弱\n' +
@@ -100,15 +100,15 @@ check('缺课体课格细读段识别与补断', !chkNoKetiGe.ok && !chkNoKetiGe
 const noHardOut = '### 总体判断\n总体判断测试 p=0.5\n' + ketiOut;
 const chkNoHard = XST.checkOutput(panNM, '财运', noHardOut);
 const repairTxt2 = XST.repairPrompt(chkNoHard.missing, chkNoHard.total);
-check('六项硬检缺项识别与补断', !chkNoHard.ok && !chkNoHard.hasPropCard && !chkNoHard.hasSantai && !chkNoHard.hasCand && !chkNoHard.hasCalib && !chkNoHard.hasPang && !chkNoHard.hasAlt && ['【命题卡】', '【三态】', '【候选表】', '【校准】', '【类神旁线】', '【另一读】'].every((id) => chkNoHard.missing.some((x) => x.id === id)) && /命题卡：主问＝/.test(repairTxt2) && /三态：第一否决＝/.test(repairTxt2) && /候选表：应期＝/.test(repairTxt2) && /校准：起点＝/.test(repairTxt2) && /类神旁线：本问类神＝/.test(repairTxt2) && /另一读：反向读＝/.test(repairTxt2));
+check('六项硬检缺项识别与补断', !chkNoHard.ok && !chkNoHard.hasPropCard && !chkNoHard.hasSantai && !chkNoHard.hasCand && !chkNoHard.hasCalib && !chkNoHard.hasPang && !chkNoHard.hasAlt && ['【命题卡】', '【三态】', '【候选表】', '【校准】', '【类神旁线】', '【另一读】'].every((id) => chkNoHard.missing.some((x) => x.id === id)) && /命题卡：主问＝/.test(repairTxt2) && /三态：第一否决＝/.test(repairTxt2) && /候选表：应期＝/.test(repairTxt2) && /校准：方向＝/.test(repairTxt2) && /类神旁线：本问类神＝/.test(repairTxt2) && /另一读：反向读＝/.test(repairTxt2));
 const noFillOut = hardOut.split('\n').filter((l) => !/^七填/.test(l)).join('\n') + ketiOut;
 const chkNoFill = XST.checkOutput(panNM, '财运', noFillOut);
 const repairTxt3 = XST.repairPrompt(chkNoFill.missing, chkNoFill.total);
-check('判前七填补断模板', !chkNoFill.ok && !chkNoFill.hasSevenFill && ['【七填①】', '【七填②】', '【七填③】', '【七填④】', '【七填⑤】', '【七填⑥】', '【七填⑦】'].every((id) => chkNoFill.missing.some((x) => x.id === id)) && /七填①门与命题：本门＝…/.test(repairTxt3) && /七填②定位三行：甲＝…/.test(repairTxt3) && /七填③先验锚定：p 起点＝…/.test(repairTxt3) && /七填④课体本课读作：课体＝…/.test(repairTxt3) && /七填⑤两路合参：主判据＝…/.test(repairTxt3) && /七填⑥反证：反面证据＝…/.test(repairTxt3) && /七填⑦末传结局：末传＝…/.test(repairTxt3));
-const badFillOut = fullOut.replace(/^七填③.*$/m, '七填③先验锚定：p 起点＝…');
+check('判前七填补断模板', !chkNoFill.ok && !chkNoFill.hasSevenFill && ['【七填①】', '【七填②】', '【七填③】', '【七填④】', '【七填⑤】', '【七填⑥】', '【七填⑦】'].every((id) => chkNoFill.missing.some((x) => x.id === id)) && /七填①门与命题：本门＝…/.test(repairTxt3) && /七填②定位三行：甲＝…/.test(repairTxt3) && /七填③归象定向：yhat＝…/.test(repairTxt3) && /七填④课体本课读作：课体＝…/.test(repairTxt3) && /七填⑤两路合参：主判据＝…/.test(repairTxt3) && /七填⑥反证：反面证据＝…/.test(repairTxt3) && /七填⑦末传结局：末传＝…/.test(repairTxt3));
+const badFillOut = fullOut.replace(/^七填③.*$/m, '七填③归象定向：yhat＝…');
 const chkBadFill = XST.checkOutput(panNM, '财运', badFillOut);
 check('七填③占位符不合规', !chkBadFill.ok && !chkBadFill.hasSevenFill && chkBadFill.missing.some((x) => x.id === '【七填③】'));
-const nonBinFillOut = fullOut.replace(/^七填③.*$/m, '七填③先验锚定：分型结论与不确定点＝分型测试');
+const nonBinFillOut = fullOut.replace(/^七填③.*$/m, '七填③归象定向：分型结论与不确定点＝分型测试');
 check('七填③非二值题落栏通过', XST.checkOutput(panNM, '财运', nonBinFillOut).ok);
 const timePan = Object.assign({}, panNM, { question: '什么时候能成' });
 const timeBad = XST.checkOutput(timePan, '财运', fullOut);
@@ -131,13 +131,13 @@ const coreBad = XST.checkOutput(panNM, '财运', hardOut.replace('三态：第�
 check('核心判不成须带失位证据', !coreBad.ok && !coreBad.hasSantai && coreBad.missing.some((x) => x.id === '【三态】'));
 const coreGood = XST.checkOutput(panNM, '财运', hardOut.replace('三态：第一否决＝不适用｜核心位＝本门核心成败位：盘面测试事实｜核心判＝未定', '三态：第一否决＝不成立，仍未定｜核心位＝本门核心成败位：官星失位受克｜核心判＝不成') + ketiOut);
 check('核心判不成带失位证据通过', coreGood.ok, JSON.stringify(coreGood));
-const lowBadOut = hardOut.replace('校准：起点＝无，按 0.5｜调整＝无证据，不调整｜p＝0.5｜低p依据＝不适用', '校准：起点＝无，按 0.5｜调整＝下调｜p＝0.3｜低p依据＝不适用').replace('总体判断测试 p=0.5', '总体判断测试 p=0.3') + ketiOut;
+const lowBadOut = hardOut.replace('校准：方向＝押成（测试归象）｜基率＝无，按 0.5｜调整＝无证据，不调整｜p＝0.5｜低p依据＝不适用', '校准：方向＝押成（测试归象）｜基率＝无，按 0.5｜调整＝下调｜p＝0.3｜低p依据＝不适用').replace('总体判断测试 p=0.5', '总体判断测试 p=0.3') + ketiOut;
 const lowBad = XST.checkOutput(panNM, '财运', lowBadOut);
 check('p<0.4 低p依据须门内明文或核心位', !lowBad.ok && !lowBad.hasCalib && lowBad.missing.some((x) => x.id === '【校准】'));
-const lowGoodOut = hardOut.replace('校准：起点＝无，按 0.5｜调整＝无证据，不调整｜p＝0.5｜低p依据＝不适用', '校准：起点＝无，按 0.5｜调整＝下调｜p＝0.3｜低p依据＝门内第一否决明文：官星失位').replace('总体判断测试 p=0.5', '总体判断测试 p=0.3') + ketiOut;
+const lowGoodOut = hardOut.replace('校准：方向＝押成（测试归象）｜基率＝无，按 0.5｜调整＝无证据，不调整｜p＝0.5｜低p依据＝不适用', '校准：方向＝押成（测试归象）｜基率＝无，按 0.5｜调整＝下调｜p＝0.3｜低p依据＝门内第一否决明文：官星失位').replace('总体判断测试 p=0.5', '总体判断测试 p=0.3') + ketiOut;
 check('p<0.4 低p依据带门内明文通过', XST.checkOutput(panNM, '财运', lowGoodOut).ok);
-const lowBaseOut = hardOut.replace('校准：起点＝无，按 0.5｜调整＝无证据，不调整｜p＝0.5｜低p依据＝不适用', '校准：起点＝同门基率 0.35｜调整＝无证据，不调整｜p＝0.35｜低p依据＝起点基率 0.35（同门基率）').replace('总体判断测试 p=0.5', '总体判断测试 p=0.35') + ketiOut;
-check('p<0.4 低p依据为基率起算通过', XST.checkOutput(panNM, '财运', lowBaseOut).ok);
+const lowBaseOut = hardOut.replace('校准：方向＝押成（测试归象）｜基率＝无，按 0.5｜调整＝无证据，不调整｜p＝0.5｜低p依据＝不适用', '校准：方向＝押成（测试归象）｜基率＝无，按 0.5｜调整＝无证据，不调整｜p＝0.35｜低p依据＝基率刻度 0.35（同门基率）').replace('总体判断测试 p=0.5', '总体判断测试 p=0.35') + ketiOut;
+check('p<0.4 低p依据仅以基率刻度不合规', !XST.checkOutput(panNM, '财运', lowBaseOut).ok);
 const multiPan = Object.assign({}, panNM, { question: '两人分别报哪个岗位' });
 const multiBad = XST.checkOutput(multiPan, '财运', hardOut + ketiOut);
 check('多对象题分项写不适用不合规', !multiBad.ok && !multiBad.hasPropCard && multiBad.missing.some((x) => x.id === '【命题卡】'));
@@ -193,9 +193,9 @@ check('AI 输出不再要求判据核对/本门必答', !/判据核对/.test(app
 check('AI 断课 temperature=0.1', (appSrc.match(/temperature: 0\.1, think: true/g) || []).length === 3);
 check('AI 输出强制课体课格细读', /必须写「### 课体课格细读」/.test(appSrc) && /本课读作＝＿（写明被空／墓／破／冲／乘将／临位／生克哪一样改写）/.test(appSrc) && /课体课格细读：先认门，再读课体课格/.test(appSrc) && /义随门（铸印／昴星／别责／斩关）先定门义再压/.test(appSrc) && /接不上本门第一读写「未用」/.test(appSrc));
 const trigSrc = fs.readFileSync(path.join(wwwDir, 'js/triggers.js'), 'utf8');
-check('本地硬检提示同步六项', /正文在六项硬检后/.test(trigSrc) && !/四项硬检/.test(trigSrc) && /基率\|先验/.test(trigSrc));
-check('AI 输出强制六项硬检', /正文开头先逐行写出「六项硬检」六行/.test(appSrc) && /命题卡：主问＝…｜对象＝…｜阶段＝…｜子问＝…｜分项＝…/.test(appSrc) && /三态：第一否决＝成立／不成立／不适用｜核心位＝…｜核心判＝成／不成／未定/.test(appSrc) && /候选表：应期＝…｜位置＝…｜数量＝…｜类型＝…｜时／事分读＝…/.test(appSrc) && /校准：起点＝…｜调整＝…｜p＝…｜低p依据＝…/.test(appSrc) && /类神旁线：本问类神＝…｜旁线＝…｜未取类神＝…/.test(appSrc) && /另一读：反向读＝…｜取舍因＝…/.test(appSrc) && /与校准行一致/.test(appSrc) && /时间词时，应期不得写不适用或「无」/.test(appSrc));
-check('AI 输出强制判前七填', /逐行写出「判前强制七填」七行/.test(appSrc) && /七填①门与命题：本门＝…｜主问＝…｜明问要件＝…｜命题原话＝…｜命题类型＝…｜基率＝…/.test(appSrc) && /七填②定位三行：甲＝…｜乙＝…｜关窍＝…｜取舍＝…/.test(appSrc) && /七填③先验锚定：p 起点＝…/.test(appSrc) && /七填④课体本课读作：课体＝…｜本课读作＝…｜只压结构还是压吉凶＝…/.test(appSrc) && /七填⑤两路合参：主判据＝…｜独立合参＝…｜硬否三态＝成立／不成立／不适用/.test(appSrc) && /七填⑥反证：反面证据＝…｜与正面两相比较＝…/.test(appSrc) && /七填⑦末传结局：末传＝…｜空／冲／实／墓＝…｜本门收束与应期＝…｜应期候选＝…/.test(appSrc) && /开篇六项硬检行与判前七填行不计入字数/.test(appSrc));
+check('本地硬检提示同步六项', /正文在六项硬检后/.test(trigSrc) && !/四项硬检/.test(trigSrc) && /明文\|第一否决/.test(trigSrc) && !/起算/.test(trigSrc));
+check('AI 输出强制六项硬检', /正文开头先逐行写出「六项硬检」六行/.test(appSrc) && /命题卡：主问＝…｜对象＝…｜阶段＝…｜子问＝…｜分项＝…/.test(appSrc) && /三态：第一否决＝成立／不成立／不适用｜核心位＝…｜核心判＝成／不成／未定/.test(appSrc) && /候选表：应期＝…｜位置＝…｜数量＝…｜类型＝…｜时／事分读＝…/.test(appSrc) && /校准：方向＝…｜基率＝…｜调整＝…｜p＝…｜低p依据＝…/.test(appSrc) && /类神旁线：本问类神＝…｜旁线＝…｜未取类神＝…/.test(appSrc) && /另一读：反向读＝…｜取舍因＝…/.test(appSrc) && /与校准行一致/.test(appSrc) && /时间词时，应期不得写不适用或「无」/.test(appSrc));
+check('AI 输出强制判前七填', /逐行写出「判前强制七填」七行/.test(appSrc) && /七填①门与命题：本门＝…｜主问＝…｜明问要件＝…｜命题原话＝…｜命题类型＝…｜基率＝…/.test(appSrc) && /七填②定位三行：甲＝…｜乙＝…｜关窍＝…｜取舍＝…/.test(appSrc) && /七填③归象定向：yhat＝…/.test(appSrc) && /七填④课体本课读作：课体＝…｜本课读作＝…｜只压结构还是压吉凶＝…/.test(appSrc) && /七填⑤两路合参：主判据＝…｜独立合参＝…｜硬否三态＝成立／不成立／不适用/.test(appSrc) && /七填⑥反证：反面证据＝…｜与正面两相比较＝…/.test(appSrc) && /七填⑦末传结局：末传＝…｜空／冲／实／墓＝…｜本门收束与应期＝…｜应期候选＝…/.test(appSrc) && /开篇六项硬检行与判前七填行不计入字数/.test(appSrc));
 check('1.2.5 断前背景确认', /aiContextQuestions/.test(appSrc) && /openAiContextDialog/.test(appSrc) && /用户补充背景/.test(appSrc) && /断前背景确认/.test(appSrc));
 check('1.2.5 案例应验反馈与判据版本', /openFeedbackSaved/.test(appSrc) && /promptVersionLabel/.test(appSrc) && /methodNoteForPan/.test(appSrc) && /应验反馈/.test(appSrc));
 check('邵案断语提示词', /var AI_SHAO_SYSTEM =/.test(appSrc) && /邵案断语拟写助手/.test(appSrc) && /先断后课，起笔直截/.test(appSrc) && /课理成链/.test(appSrc) && /类神直指/.test(appSrc) && /分程与救应/.test(appSrc) && /应期有法/.test(appSrc) && /不改原有结论与把握/.test(appSrc) && /不新增原有断课没有的象义、神煞或应期/.test(appSrc) && /首句为总断/.test(appSrc));
@@ -258,15 +258,15 @@ const trialSplit = ['竞争性选拔', '达标性认证', '志愿位', '初传�
 check('试门分型（升学考/证件考/面试）已入核心与全量', !!promptCoreTxt && !!promptFullTxt && trialSplit.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const muGuiUse = ['幕贵（帘幕贵人）在升学考与面试的用法', '2026-12-17', '案例库固化', '帘幕贵人', '甲戊庚丑未、乙己子申、丙丁亥酉、壬癸卯巳、辛寅午', '丑未只在甲戊庚日算', '不是固定地支', '太阴作幕贵', '干上／年命／行年', '支上／支阴', '正向不单独判成', '负向不单独判死', '帘幕临干只作过程线索', '无力、被克、无填源', '文德格', '不由科甲、可主恩荫', '幕贵多现', '幕贵不保每一关', '林下贵人', '考录链面试', '求职／竞聘／晋升面试', '考官缘', '关系不到位', '考官不认可', '现代求职', 'sy:A:575', '长生、父母、官鬼、德禄、驿马'];
 check('幕贵在升学考与面试的用法已入核心与全量', !!promptCoreTxt && !!promptFullTxt && muGuiUse.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
-const tenHardChecks = ['2026-12-16 十批共性执行硬化：四项交卷前硬检（1.4.16', '命题卡：主问＝…｜对象＝…｜阶段＝…｜子问＝…', '三态：第一否决＝成立／不成立／不适用｜核心位＝…｜核心判＝成／不成／未定', '候选表：应期＝…｜位置＝…｜数量＝…｜类型＝…', '校准：起点＝…｜调整＝…｜p＝…', 'check_propcard', 'check_santai', 'check_cand', 'check_calib', '原 p 均值 vs 实际基率', '假阴性率', '下一批须换新题源'];
+const tenHardChecks = ['2026-12-16 十批共性执行硬化：四项交卷前硬检（1.4.16', '命题卡：主问＝…｜对象＝…｜阶段＝…｜子问＝…', '三态：第一否决＝成立／不成立／不适用｜核心位＝…｜核心判＝成／不成／未定', '候选表：应期＝…｜位置＝…｜数量＝…｜类型＝…', '校准：方向＝…｜基率＝…｜调整＝…｜p＝…', 'check_propcard', 'check_santai', 'check_cand', 'check_calib', '原 p 均值 vs 实际基率', '假阴性率', '下一批须换新题源'];
 check('十批共性四项硬检已入核心与全量', !!promptCoreTxt && !!promptFullTxt && tenHardChecks.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
-const sixHardChecks = ['2026-12-17 防错硬检升级：六项交卷前硬检', '命题卡：主问＝…｜对象＝…｜阶段＝…｜子问＝…｜分项＝…', '候选表：应期＝…｜位置＝…｜数量＝…｜类型＝…｜时／事分读＝…', '校准：起点＝…｜调整＝…｜p＝…｜低p依据＝…', '类神旁线：本问类神＝…｜旁线＝…｜未取类神＝…', '另一读：反向读＝…｜取舍因＝…', '逻辑硬检（App XST.checkOutput，不只是格式）', 'p＜0.4 时低p依据必填门内明文第一否决、核心位失位证据，或起点基率本身＜0.4 的池／门基率依据', '题面含分别／两人／二人／两个／多人／几位／哪个／哪位／哪家／还是／初选／终局／上午／下午／面试／公示等多对象、多阶段、多选项词时，分项不得写「不适用／无」', '批次流程与回归约束', '（1.4.20 起已升为六项硬检；以下四行仍为必填子集', '问时题列 ≥2 个候选'];
+const sixHardChecks = ['2026-12-17 防错硬检升级：六项交卷前硬检', '命题卡：主问＝…｜对象＝…｜阶段＝…｜子问＝…｜分项＝…', '候选表：应期＝…｜位置＝…｜数量＝…｜类型＝…｜时／事分读＝…', '校准：方向＝…｜基率＝…｜调整＝…｜p＝…｜低p依据＝…', '类神旁线：本问类神＝…｜旁线＝…｜未取类神＝…', '另一读：反向读＝…｜取舍因＝…', '逻辑硬检（App XST.checkOutput，不只是格式）', 'p＜0.4 时低p依据必填门内明文第一否决、核心位失位证据或硬线依据', '题面含分别／两人／二人／两个／多人／几位／哪个／哪位／哪家／还是／初选／终局／上午／下午／面试／公示等多对象、多阶段、多选项词时，分项不得写「不适用／无」', '批次流程与回归约束', '（1.4.20 起已升为六项硬检；以下四行仍为必填子集', '问时题列 ≥2 个候选'];
 check('六项交卷前硬检升级已入核心与全量', !!promptCoreTxt && !!promptFullTxt && sixHardChecks.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)) && !promptCoreTxt.includes('应期候选（≥3 类') && !promptFullTxt.includes('应期候选（≥3 类'));
 const sevenCommonReview = ['2026-12-16 七批共性收束（有效 n＝195）', '三态判定，禁止反推', '证据层级固定，单吉单凶不得越级', '命题卡与明问要件，先定后判', '细项候选表，禁止单点硬押', '旧批边界降为例证，去重维护', '污染前置过滤（生成与审计纪律）', '九门核心顺序表'];
 check('七批共性收束六条已入核心与全量', !!promptCoreTxt && !!promptFullTxt && sevenCommonReview.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const oldBatchDedup = ['旧批带门边界例证层（第一至七批，已去重降级；执行以六条与九门表为裁）', '原 70 条带门边界按机制合并于此', '不写结果数值'];
 check('旧七批正文已去重降级', !!promptCoreTxt && !!promptFullTxt && oldBatchDedup.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)) && !promptCoreTxt.includes('2026-12-16 现壬辑录盲测第五批（24 案）修订：八条带门边界**') && !promptCoreTxt.includes('失门三硬不齐≠能找到（再重申）') && !promptCoreTxt.includes('175 德禄发用赢 1900') && !promptFullTxt.includes('175 德禄发用赢 1900'));
-const sevenFill = ['## 〇、总原则（每课必守，先于一切）', '判前强制七填', '①门与命题', '②定位三行', '③先验锚定', '④课体本课读作', '⑤两路合参', '⑥反证', '⑦末传结局', '非二值题按题型落栏'];
+const sevenFill = ['## 〇、总原则（每课必守，先于一切）', '判前强制七填', '①门与命题', '②定位三行', '③归象定向', '④课体本课读作', '⑤两路合参', '⑥反证', '⑦末传结局', '非二值题按题型落栏'];
 check('判前强制七填已入核心与全量', !!promptCoreTxt && !!promptFullTxt && sevenFill.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const taiWords = ['胎产门·怀没怀', '胎神干胎／支胎两路并列', '没怀四路', '至少两路独立同指', '空而见合仍作已结胎', '不是有孕的证据', '单见子孙现'];
 check('胎产门·怀没怀已入核心与全量', !!promptCoreTxt && !!promptFullTxt && taiWords.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));

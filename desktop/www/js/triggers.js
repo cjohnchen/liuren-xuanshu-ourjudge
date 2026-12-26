@@ -724,8 +724,9 @@
     var pm = pRaw.match(/^(0(?:\.\d+)?|1(?:\.0+)?|\.\d+)/);
     var pNum = pm ? Number(pm[1]) : NaN;
     var lowBase = String(cal['低p依据'] == null ? '' : cal['低p依据']).replace(/^\s+|\s+$/g, '');
-    var hasCalib = !!lCal && realVal(cal['起点']) && realVal(cal['调整']) && !!pm && pNum >= 0 && pNum <= 1 && realVal(lowBase);
-    if (hasCalib && pNum < 0.4 && !/明文|第一否决|门内|B0|核心位|核心成败位|硬线|基率|先验/.test(lowBase)) hasCalib = false;
+    var calDir = realVal(cal['方向']) ? cal['方向'] : cal['起点'];
+    var hasCalib = !!lCal && realVal(calDir) && realVal(cal['调整']) && !!pm && pNum >= 0 && pNum <= 1 && realVal(lowBase);
+    if (hasCalib && pNum < 0.4 && !/明文|第一否决|门内|B0|核心位|核心成败位|硬线/.test(lowBase)) hasCalib = false;
     if (hasCalib) {
       var other = lines.filter(function (ln) { return ln !== lCal; }).join('\n');
       var matches = other.match(/(?:^|[^A-Za-z0-9_])p\s*[=＝]\s*(0(?:\.\d+)?|1(?:\.0+)?|\.\d+)/gi) || [];
@@ -735,7 +736,7 @@
       });
       if (!same) hasCalib = false;
     }
-    if (!hasCalib) add('【校准】', '缺少或格式不符：校准', '正文开头须写一行：校准：起点＝…｜调整＝…｜p＝…｜低p依据＝…（起点先写池／门基率，无基率写「无，按 0.5」；调整写证据方向与幅度，单条不超 ±15 点，越带写理由；p 为 0–1 数值且须与总体判断中的 p=… 完全一致；p＜0.4 时低p依据必填门内明文第一否决、核心位失位证据，或起点基率本身＜0.4 的池／门基率依据（写清基率数值与来源），不许只举空、墓、不现、闭口）');
+    if (!hasCalib) add('【校准】', '缺少或格式不符：校准', '正文开头须写一行：校准：方向＝…｜基率＝…｜调整＝…｜p＝…｜低p依据＝…（方向写归象九步所定的押成／押不成，不由基率定；基率只作刻度（无基率写「无，按 0.5」）；调整写证据方向与幅度，单条不超 ±15 点，越带写理由；p 为 0–1 数值且须与总体判断中的 p=… 完全一致；p＜0.4 时低p依据必填门内明文第一否决、核心位失位证据或硬线依据（基率只作刻度，不得单凭基率低作低p依据），不许只举空、墓、不现、闭口）');
 
     var lPang = lineOf(s, '类神旁线');
     var pang = lPang ? kvOf(lPang) : {};
@@ -759,9 +760,9 @@
 
     var lF3 = fillLineOf(s, '七填③');
     var f3 = lF3 ? kvOf(lF3) : {};
-    var f3p = f3['p 起点'] != null ? f3['p 起点'] : (f3['p起点'] != null ? f3['p起点'] : '');
-    var hasF3 = !!lF3 && (realVal(f3p) || realVal(f3['分型结论与不确定点']));
-    if (!hasF3) add('【七填③】', '缺少或格式不符：七填③先验锚定', '正文逐行写一行：七填③先验锚定：p 起点＝…（需报概率的二值题才填，从基率起算，不从 0.5 起；非二值题写「分型结论与不确定点＝…」）');
+    var f3y = f3['yhat'] != null ? f3['yhat'] : (f3['p 起点'] != null ? f3['p 起点'] : (f3['p起点'] != null ? f3['p起点'] : f3['p']));
+    var hasF3 = !!lF3 && (realVal(f3y) || realVal(f3['分型结论与不确定点']));
+    if (!hasF3) add('【七填③】', '缺少或格式不符：七填③归象定向', '正文逐行写一行：七填③归象定向：yhat＝…｜基率＝…（yhat 写押成／押不成，先由归象九步定，不由基率定；基率只作刻度；非二值题写「分型结论与不确定点＝…」）');
 
     var lF4 = fillLineOf(s, '七填④');
     var f4 = lF4 ? kvOf(lF4) : {};
@@ -821,12 +822,12 @@
     if (ids.indexOf('【命题卡】') >= 0) lines.push('命题卡：主问＝…｜对象＝…｜阶段＝…｜子问＝…｜分项＝…');
     if (ids.indexOf('【三态】') >= 0) lines.push('三态：第一否决＝成立／不成立／不适用｜核心位＝…｜核心判＝成／不成／未定');
     if (ids.indexOf('【候选表】') >= 0) lines.push('候选表：应期＝…｜位置＝…｜数量＝…｜类型＝…｜时／事分读＝…');
-    if (ids.indexOf('【校准】') >= 0) lines.push('校准：起点＝…｜调整＝…｜p＝…｜低p依据＝…（p 须与总体判断中的 p=… 一致）');
+    if (ids.indexOf('【校准】') >= 0) lines.push('校准：方向＝…｜基率＝…｜调整＝…｜p＝…｜低p依据＝…（p 须与总体判断中的 p=… 一致）');
     if (ids.indexOf('【类神旁线】') >= 0) lines.push('类神旁线：本问类神＝…｜旁线＝…｜未取类神＝…');
     if (ids.indexOf('【另一读】') >= 0) lines.push('另一读：反向读＝…｜取舍因＝…');
     if (ids.indexOf('【七填①】') >= 0) lines.push('七填①门与命题：本门＝…｜主问＝…｜明问要件＝…｜命题原话＝…｜命题类型＝…｜基率＝…');
     if (ids.indexOf('【七填②】') >= 0) lines.push('七填②定位三行：甲＝…（法）｜乙＝…（法）｜关窍＝…｜取舍＝…');
-    if (ids.indexOf('【七填③】') >= 0) lines.push('七填③先验锚定：p 起点＝…（非二值题改写：分型结论与不确定点＝…）');
+    if (ids.indexOf('【七填③】') >= 0) lines.push('七填③归象定向：yhat＝…｜基率＝…（非二值题改写：分型结论与不确定点＝…）');
     if (ids.indexOf('【七填④】') >= 0) lines.push('七填④课体本课读作：课体＝…｜本课读作＝…｜只压结构还是压吉凶＝…');
     if (ids.indexOf('【七填⑤】') >= 0) lines.push('七填⑤两路合参：主判据＝…｜独立合参＝…｜硬否三态＝成立／不成立／不适用');
     if (ids.indexOf('【七填⑥】') >= 0) lines.push('七填⑥反证：反面证据＝…｜与正面两相比较＝…');
