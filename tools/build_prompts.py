@@ -10,7 +10,8 @@
 结构：
   PROMPT_CORE = SKILL.md（v3.20，去掉 version 行，补 app 入手八行措辞）
                 + 47 象典全文（§一 速查／§三 各门坐标／§九 拟象补遗 546 条）
-  PROMPT_FULL = PROMPT_CORE + 全量判据（02／14／03／01／30／27／41／46／45／42）
+                + 46 人随卦走·理气归象规则全文（v2.2.5 起；五步先行，优先于门内硬否与基率）
+  PROMPT_FULL = PROMPT_CORE + 全量判据（02／14／03／01／30／27／41／45／42；46 已并入 CORE 不重复）
   分别以 JSON 字符串写入 window.PROMPT_ORACLE／CORE／FULL，格式与原文件一致。
 """
 import json
@@ -30,7 +31,7 @@ FULL_DOCS = [
     ('课体强弱表', '30_课体强弱表.md'),
     ('断法总纲', '27_断法总纲.md'),
     ('成立三证与判定域', '41_成立三证与判定域.md'),
-    ('人随卦走理气归象规则', '46_人随卦走理气归象规则.md'),
+    # 46 人随卦走理气归象规则：v2.2.5 起并入 CORE，FULL 不再重复
     ('形事类象断操作法', '45_形事类象断操作法.md'),
     ('八条整改速查卡', '42_八条整改速查卡.md'),
 ]
@@ -66,7 +67,10 @@ def main():
     t47 = read(os.path.join(SKILL_REPO, 'references', '47_象典_门类坐标.md')).rstrip('\n')
     skill_doc = app_skill_doc(skill).rstrip('\n')
 
-    core = skill_doc + '\n\n---\n# 附：47 象典·门类坐标＋案例归纳（v2.7；§一 速查／§三 各门坐标／§九 拟象补遗 546 条）\n\n' + t47 + '\n'
+    t46 = read(os.path.join(SKILL_REPO, 'references', '46_人随卦走理气归象规则.md')).rstrip('\n')
+    core = (skill_doc
+            + '\n\n---\n# 附：47 象典·门类坐标＋案例归纳（v2.7；§一 速查／§三 各门坐标／§九 拟象补遗 546 条）\n\n' + t47 + '\n'
+            + '\n---\n# 附：46 人随卦走·理气归象规则（五步先行：形→落事→字象→类核验→象→断→办法；未走完五步，不启用门内硬否与基率）\n\n' + t46 + '\n')
     full = core
     for name, fn in FULL_DOCS:
         body = read(os.path.join(SKILL_REPO, 'references', fn)).rstrip('\n')

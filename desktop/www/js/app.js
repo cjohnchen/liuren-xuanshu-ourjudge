@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '2.2.4';
+  var APP_VERSION = '2.2.5';
   var XS = window.XS;
   var XSA = window.XSA;
   var XST = window.XST;
@@ -666,7 +666,7 @@
       el.textContent = '全量判据约 66 万字符（含 47 象典＋41/46/45/42）；需 1M 上下文模型（如 deepseek-flash／deepseek-v4-pro），小上下文模型可能报错或截断。';
       el.style.color = 'var(--cinnabar)';
     } else if (lvl === 'core') {
-      el.textContent = '标准判据约 17 万字符（含 47 象典 546 条拟象补遗），适合常规 128K 以上模型；每次请求都会携带，耗时与费用略增。';
+      el.textContent = '标准判据约 19 万字符（含 47 象典 546 条拟象补遗＋46 理气归象全文），适合常规 128K 以上模型；每次请求都会携带，耗时与费用略增。';
       el.style.color = '';
     } else {
       el.textContent = '精简模式仅发送内置要点，最快最省，适合快速试断。';
@@ -1678,15 +1678,64 @@
     var rules = doc || '';
     var oracle = window.PROMPT_ORACLE ? ('\n\n' + window.PROMPT_ORACLE) : '';
     var digest = window.PATTERN_DIGEST ? window.PATTERN_DIGEST : '';
-    var RUSHOU = '【入手八行·正文第一段，先于一切，必须最先输出】\n正文第一段必须是一组八行（每行以项名开头，不得省略、合并或用占位符），顺序固定：形／落事：问事·现况／人位／类核验／字象（逐字落位）／象／动势→断／办法。形＝盘上两处以上的位置关系（加临／进退／夹引从／空破墓闭／格名／逼克／合冲）；**形写不出＝停：只回「形未出，缺：…」，不再输出结论**；类神不得写在形前；字象未定门类不填，填不出写「未识」；象必须是一句「谁 对 谁 做了什么」白话句，不许写成条款或三证；现况只作填位·定段·验门，不当结论；断＝动势对二值，应期后置；办法从象的阻点／通路出，指到盘上某形。\n\n';
+    var RUSHOU = '【入手八行·正文第一段，先于一切，必须最先输出】\n【优先级】46 五步先行（形→落事→字象→类核验→象→断→办法）；未走完五步，不得调用门内第一否决、硬否与基率（见 46·R0.1 与 SKILL 入手层）。\n正文第一段必须是一组八行（每行以项名开头，不得省略、合并或用占位符），顺序固定：形／落事：问事·现况／人位／类核验／字象（逐字落位）／象／动势→断／办法。形＝盘上两处以上的位置关系（加临／进退／夹引从／空破墓闭／格名／逼克／合冲）；**形写不出＝停：只回「形未出，缺：…」，不再输出结论**；类神不得写在形前；字象未定门类不填，填不出写「未识」，能填必写「字→门×类→象｜取舍」；象必须是一句「谁 对 谁 做了什么」白话句，不许写成条款或三证；现况只作填位·定段·验门，不当结论；断＝动势对二值，应期后置；办法从象的阻点／通路出，指到盘上某形。\n【机检】本段逐项实值校验：八项不得空、不得写「略／无／待补」；形须含盘面关系词；落事须分写问事与现况；字象须含「→」或「未识」；象不得含条款／三证／p；不过则整篇重写（最多两次），仍不过不采用。\n\n';
     return RUSHOU + OUR_PRINCIPLES + '\n\n你是大六壬断课专家，严格按以下判据体系断课。判据在手，不许凭空发挥；每条断语都要落到盘上具体的字（哪一课哪一传、什么天将神煞、什么应期月），不许说「压力大、有转机」这类放之四海皆准的层话。问什么答什么，说不清的写「不识」。\n\n' + rules + oracle +
       '\n\n【课体／课格／毕法目录（300条，识格只作结构提示，不作断语；唯干支五态（生／败／死／墓／绝）取象与三传关系（初末吉凶／三传递生克／传干支／末助初／传墓入墓／前后引从／三传空）已在取象层放开为可下断语，照 ORACLE 判语读（含限句））】\n' + digest +
       '\n\n输出顺序：第一段先写「入手八行」（八行，行首为 形＝／落事＝／人位＝／类核验＝／字象＝／象＝／动势→断＝／办法＝；形写不出＝停），再写「总体判断」（直说结论、轻重、把握），再写「判断细节」（站位→课名→三层→断→应期→把握）。「讨论整合重写」也照此顺序：原入手八行不齐先补全，再写其余。';
   }
-  function hasRushou(text) {
-    var head = String(text || '').slice(0, 1200);
-    return /形\s*[＝=]/.test(head) && /(落事|人位)/.test(head) && /字象/.test(head) && /(动势|断\s*[＝=])/.test(head);
+  /* 入手八行硬检（v2.2.5）：不只看有没有八项，还逐项验实值，防「形＝略｜象＝有变」空壳过格式关。
+     返回 { ok, stop, missing:[...] }；stop＝46 合法短答「形未出，缺：…」。 */
+  function parseRushou(text) {
+    var head = String(text || '').slice(0, 1600).replace(/\*{1,2}/g, '');
+    var pat = /(?:^|[\n｜|；;])\s*(?:[-•]\s*|\d+[.、)]\s*)?(落事|类核验|字象|动势\s*→?\s*断|动势|人位|办法|形|象|断)\s*(?:[（(][^）)\n]{0,12}[）)])?\s*[＝=：:]\s*/g;
+    var ms = [];
+    var m;
+    while ((m = pat.exec(head))) {
+      var k = m[1].replace(/\s/g, '');
+      if (k === '动势→断' || k === '动势' || k === '动势断') k = '断';
+      ms.push({ key: k, start: m.index, vstart: pat.lastIndex });
+    }
+    var got = {};
+    for (var i = 0; i < ms.length; i++) {
+      var end = i + 1 < ms.length ? ms[i + 1].start : head.length;
+      var v = head.slice(ms[i].vstart, end);
+      v = v.split(/\n/)[0];
+      v = v.replace(/^[\s｜|:：-]+|[\s｜|;；,，]+$/g, '');
+      if (got[ms[i].key] === undefined && v) got[ms[i].key] = v;
+    }
+    return got;
   }
+  function rushouCheck(text) {
+    var raw = String(text || '');
+    if (/形未出[，,、：:]?\s*缺/.test(raw.slice(0, 400))) return { ok: true, stop: true, missing: [] };
+    var got = parseRushou(raw);
+    var miss = [];
+    var ids = ['形', '落事', '人位', '类核验', '字象', '象', '断', '办法'];
+    var place = /^(?:未详|未|无|略|待补|待定|未知|同上|暂无|不详|不明|空|x+|X+|\?+|？+|…+|\.{3,})$/;
+    function clean(v) { return String(v || '').replace(/[\s，。；、,.;:：\-—…\.（）()\[\]【】"'“”‘’＝=→>×＋+]/g, ''); }
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      var v = got[id];
+      if (v === undefined) { miss.push('缺' + id); continue; }
+      var s = clean(v);
+      if (!s || place.test(s)) { miss.push(id + '空或占位'); continue; }
+      if (id === '形') {
+        if (s.length < 5) miss.push('形过短');
+        else if (!/(临|加|乘|进|退|夹|引从|破|墓|闭|冲|克|合|刑|害|伏吟|反吟|传|发用|上神|干上|支上|旬|遁|旺|衰|禄|马|天将|六亲|神煞|格|空)/.test(v)) miss.push('形无盘面关系');
+      } else if (id === '落事') {
+        if (s.length < 8 || !/问/.test(v)) miss.push('落事未分写问事/现况');
+      } else if (id === '字象') {
+        if (!/(→|->|未识|×)/.test(v)) miss.push('字象未写「字→门×类→象」或未识');
+      } else if (id === '象') {
+        if (s.length < 4) miss.push('象过短');
+        else if (/(条款|三证|第一否决|判据|p\s*[＝=]|p\s*档)/i.test(v)) miss.push('象写成条款/三证');
+      } else if (id === '办法') {
+        if (s.length < 2) miss.push('办法过短');
+      }
+    }
+    return { ok: miss.length === 0, stop: false, missing: miss };
+  }
+  function hasRushou(text) { return rushouCheck(text).ok; }
   function aiSystemFor(level, cb) {
     if (level !== 'core' && level !== 'full') { cb(ourSystem(level, '')); return; }
     if (!window.PROMPT_CORE || !window.PROMPT_FULL) toast('正在加载' + (level === 'full' ? '全量' : '标准') + '判据库…');
@@ -1840,17 +1889,38 @@
           return;
         }
         var first = text.trim();
-        if (!hasRushou(first)) {
-          toast('首段缺「入手八行」，正在自动补写…');
-          requestAI(sys, [
-            { role: 'user', content: userPrompt },
-            { role: 'assistant', content: first },
-            { role: 'user', content: '上面的断课没有以「入手八行」开头。请保留原判断，按同一格式整篇重写：正文第一段必须先写「入手八行」（每项一行，写在「总体判断」之前）：形＝…｜落事：问事＝…｜现况＝…｜人位＝…｜类核验＝…｜字象（逐字落位：字→门×类→象｜取舍；未识写未识）＝…｜象＝…｜动势→断＝…｜办法＝…（指到盘上某形）。形写不出＝停：只回「形未出，缺：…」不出结论；类神不得写在形前；象必须是一句「谁 对 谁 做了什么」白话句。只输出重写后的全文，不要解释。' }
-          ], { temperature: 0.1, think: true }, function (ok3, fixed) {
+        var rc0 = rushouCheck(first);
+        if (rc0.stop) { finish(first, 'AI 断课完成（形未出，已停）'); return; }
+        if (!rc0.ok) {
+          toast('入手八行硬检未过（' + rc0.missing.slice(0, 3).join('、') + '），正在自动补写…');
+          var rsRepair = function (cur, miss, round) {
             if (state.ai !== ai || sig !== currentSig()) { toast('盘面已更换，本次 AI 结果已丢弃'); return; }
-            if (ok3 && fixed && fixed.trim() && hasRushou(fixed)) finish(fixed.trim(), 'AI 断课完成（已补入手八行）');
-            else finish(first, 'AI 断课完成（首段未自动补出入手八行，请重试）');
-          });
+            var repReq = '上面的断课「入手八行」未过硬检：' + miss.join('；') + '。请保留原判断，按同一格式整篇重写：正文第一段必须先写「入手八行」（每项一行，写在「总体判断」之前）：形＝…｜落事：问事＝…｜现况＝…｜人位＝…｜类核验＝…｜字象（逐字落位：字→门×类→象｜取舍；未识写未识）＝…｜象＝…｜动势→断＝…｜办法＝…（指到盘上某形）。每项必须有实值：形写盘上两处以上位置关系；落事分写问事与现况；字象写「字→门×类→象」或「未识」；象是一句「谁 对 谁 做了什么」白话句，不得写条款或三证；办法指到盘上某形；不得写「略／无／待补」。形写不出＝停：只回「形未出，缺：…」不出结论。只输出重写后的全文，不要解释。';
+            requestAI(sys, [
+              { role: 'user', content: userPrompt },
+              { role: 'assistant', content: cur },
+              { role: 'user', content: repReq }
+            ], { temperature: 0.1, think: true }, function (ok3, fixed) {
+              if (state.ai !== ai || sig !== currentSig()) { toast('盘面已更换，本次 AI 结果已丢弃'); return; }
+              if (ok3 && fixed && fixed.trim()) {
+                var t2 = fixed.trim();
+                var rc2 = rushouCheck(t2);
+                if (rc2.ok) { finish(t2, rc2.stop ? 'AI 断课完成（形未出，已停）' : 'AI 断课完成（已补入手八行）'); return; }
+                if (round < 1) { rsRepair(t2, rc2.missing, round + 1); return; }
+                ai.busy = false;
+                ai.error = '入手八行硬检未过（两次补写仍未过：' + rc2.missing.join('、') + '），本次结果不采用，请重试或换更强模型。';
+                toast('入手八行硬检未过，未采用');
+                if (state.tab === 'duan') renderAiOutput();
+                return;
+              }
+              if (round < 1) { rsRepair(cur, miss, round + 1); return; }
+              ai.busy = false;
+              ai.error = '入手八行硬检未过（补写请求失败：' + miss.join('、') + '），本次结果不采用，请重试。';
+              toast('入手八行硬检未过，未采用');
+              if (state.tab === 'duan') renderAiOutput();
+            });
+          };
+          rsRepair(first, rc0.missing, 0);
           return;
         }
         var chk = null;

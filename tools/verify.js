@@ -267,16 +267,17 @@ const xingshi = ['入手层（2026-12-26 立', '形 → 落事（问什么＋现
 check('形事类象断入手层已入核心与全量', !!promptCoreTxt && !!promptFullTxt && xingshi.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 check('AI断课输出首段＝入手八行（在六项硬检之前）', /0\. 正文第一段必须先写「入手八行」/.test(appSrc) && /形写不出＝停/.test(appSrc) && appSrc.indexOf('0. 正文第一段必须先写「入手八行」') > 0 && appSrc.indexOf('0. 正文第一段必须先写「入手八行」') < appSrc.indexOf('1. 入手八行之后，再逐行写出「六项硬检」'));
 
-check('入手八行接入我方断课主路（ourSystem/ourPrompt/自动补写）', /var RUSHOU = '【入手八行·正文第一段/.test(appSrc) && /return RUSHOU \+ OUR_PRINCIPLES/.test(appSrc) && /第一段先写「入手八行」/.test(appSrc) && /0\. 正文第一段必须先写「入手八行」/.test(appSrc) && /function hasRushou/.test(appSrc) && /首段缺「入手八行」，正在自动补写/.test(appSrc));const taiWords = ['胎产门·怀没怀', '胎神干胎／支胎两路并列', '没怀四路', '至少两路独立同指', '空而见合仍作已结胎', '不是有孕的证据', '单见子孙现'];
+check('入手八行接入我方断课主路（ourSystem/ourPrompt/硬检/自动补写）', /var RUSHOU = '【入手八行·正文第一段/.test(appSrc) && /return RUSHOU \+ OUR_PRINCIPLES/.test(appSrc) && /第一段先写「入手八行」/.test(appSrc) && /0\. 正文第一段必须先写「入手八行」/.test(appSrc) && /function rushouCheck/.test(appSrc) && /function hasRushou/.test(appSrc) && /正在自动补写/.test(appSrc) && /rsRepair = function/.test(appSrc));const taiWords = ['胎产门·怀没怀', '胎神干胎／支胎两路并列', '没怀四路', '至少两路独立同指', '空而见合仍作已结胎', '不是有孕的证据', '单见子孙现'];
 check('胎产门·怀没怀已入核心与全量', !!promptCoreTxt && !!promptFullTxt && taiWords.every((w) => promptFullTxt.includes(w)) && ['胎产门·怀没怀', '没怀四路', '空而见合仍作已结胎', '不是有孕的证据'].every((w) => promptCoreTxt.includes(w)));
 check('B0 门内第一否决表与越级边界', promptFullTxt.includes('### B0 门内第一否决（先于一切') && promptFullTxt.includes('官星落空、末传空而制鬼无力') && promptCoreTxt.includes('门内第一否决（仅明文）') && promptFullTxt.includes('门内第一否决（仅明文）'));
 check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/prompts.js')).equals(fs.readFileSync(path.join(__dirname, '..', 'desktop/www/data/prompts.js'))));
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.4 关于版本', /v2\.2\.4/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.4';/.test(appSrc) && /内置判据库 2\.2\.4/.test(htmlSrc));
+check('2.2.5 关于版本', /v2\.2\.5/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.5';/.test(appSrc) && /内置判据库 2\.2\.5/.test(htmlSrc));
 check('v2.2.4 默认模型 deepseek-flash（deepseek-chat 已停用）', /aiModel: 'deepseek-flash'/.test(appSrc) && /placeholder="deepseek-flash" list="ai-model-list"/.test(htmlSrc) && /deepseek-v4-pro/.test(htmlSrc) && !/placeholder="deepseek-chat"/.test(htmlSrc));
+check('v2.2.5 关于页判据描述已更新（不再写 v3.12／象典 v2.5）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.20：47 象典 v2\.7/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
@@ -436,6 +437,48 @@ check('镜雪来源筛选与徽章', appSrc.includes("'镜雪': 'src-jx'") && ap
 const cat14 = (typeof XSA !== 'undefined' && XSA.CATS ? XSA.CATS.map((c) => c.id) : []);
 check('案例分门＝最新十四门', cat14.length === 14 && window.CASES.every((c) => cat14.includes(c.cat)) && cat14.every((k) => window.CASES.some((c) => c.cat === k)), JSON.stringify([...new Set(window.CASES.map((c) => c.cat))]));
 check('案例分门筛选与十四门一致', appSrc.includes("'通用': '通用', '终身': '终身'") && appSrc.includes("'胎产', '天时'];") && /CASE_CAT_KEYS = \['通用', '终身'/.test(appSrc) && appSrc.includes("state.caseCat !== '全部' && c.cat !== state.caseCat"));
+console.log('== 46 入标准档与八行硬检（v2.2.5）==');
+require(path.join(root, 'data/prompts.js'));
+check('标准档 CORE 含 46 全文（五步先行＋R2.9 等 R 条）', /# 46｜人随卦走/.test(window.PROMPT_CORE) && /R2\.9 年命＝变体门/.test(window.PROMPT_CORE) && /46 人随卦走·理气归象规则/.test(window.PROMPT_CORE));
+check('全量档 FULL 含 46 且不重复', (window.PROMPT_FULL.match(/R2\.9 年命＝变体门/g) || []).length === 1 && (window.PROMPT_CORE.match(/R2\.9 年命＝变体门/g) || []).length === 1);
+check('RUSHOU 含 46 优先级与机检说明', /【优先级】46 五步先行/.test(appSrc) && /【机检】本段逐项实值校验/.test(appSrc) && /未走完五步，不得调用门内第一否决/.test(appSrc));
+{
+  const vm = require('vm');
+  const rsStart = appSrc.indexOf('function parseRushou(');
+  const rsEnd = appSrc.indexOf('function aiSystemFor(');
+  const box = {};
+  vm.runInNewContext(appSrc.slice(rsStart, rsEnd) + '\nthis.rushouCheck = rushouCheck; this.hasRushou = hasRushou;', box);
+  const good = [
+    '形＝干上神克支，三传逆传带墓',
+    '落事：问事＝今年考公能否上岸｜现况＝已备考半年',
+    '人位＝干为我、支为考试',
+    '类核验＝父母爻为试卷，临干旺相',
+    '字象＝官→功名×考试→入传见旺（§3）｜取舍：取',
+    '象＝他持卷来试我',
+    '动势→断＝能成',
+    '办法＝催初传动，避中传墓'
+  ].join('\n');
+  const g = box.rushouCheck(good);
+  check('硬检∘合格八行通过', g.ok === true && g.missing.length === 0, JSON.stringify(g));
+  const goodWei = good.replace('字象＝官→功名×考试→入传见旺（§3）｜取舍：取', '字象＝未识');
+  check('硬检∘字象写未识允许', box.rushouCheck(goodWei).ok === true, JSON.stringify(box.rushouCheck(goodWei)));
+  const stop = box.rushouCheck('形未出，缺：干上无神克，支上无气。');
+  check('硬检∘形未出＝停为合法短答', stop.ok === true && stop.stop === true);
+  const hollow = ['形＝略', '落事＝考试', '人位＝我', '类核验＝是', '字象＝未识', '象＝有变', '动势→断＝不成', '办法＝等'].join('\n');
+  const h = box.rushouCheck(hollow);
+  check('硬检∘空壳八行被拦（形/落事）', h.ok === false && h.missing.some(x => /形/.test(x)) && h.missing.some(x => /落事/.test(x)), JSON.stringify(h.missing));
+  const miss = good.split('\n').filter(l => !l.startsWith('办法')).join('\n');
+  check('硬检∘缺办法被拦', box.rushouCheck(miss).missing.includes('缺办法'), JSON.stringify(box.rushouCheck(miss).missing));
+  const clause = good.replace('象＝他持卷来试我', '象＝三证不齐故判不成');
+  check('硬检∘象写成条款/三证被拦', box.rushouCheck(clause).missing.some(x => /象/.test(x)), JSON.stringify(box.rushouCheck(clause).missing));
+  const noStruct = good.replace('字象＝官→功名×考试→入传见旺（§3）｜取舍：取', '字象＝日干上见官');
+  check('硬检∘字象无「字→门×类→象」被拦', box.rushouCheck(noStruct).missing.some(x => /字象/.test(x)), JSON.stringify(box.rushouCheck(noStruct).missing));
+  const noRel = good.replace('形＝干上神克支，三传逆传带墓', '形＝我觉得这事很难办');
+  check('硬检∘形无盘面关系词被拦', box.rushouCheck(noRel).missing.some(x => /形/.test(x)), JSON.stringify(box.rushouCheck(noRel).missing));
+  check('硬检∘hasRushou 与 rushouCheck 同步', box.hasRushou(good) === true && box.hasRushou(hollow) === false);
+  check('补写为两轮并按缺项提示、仍不过不采用', /round < 1/.test(appSrc) && /未过硬检：' \+ miss\.join/.test(appSrc) && /本次结果不采用/.test(appSrc) && /ai\.error = '入手八行硬检未过/.test(appSrc));
+}
+
 console.log('== 十四门类 ==');
 for (const cat of XSA.CATS) {
   const r = XSA.analyze(pan, cat.id);
