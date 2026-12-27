@@ -127,6 +127,7 @@
   function hasShaCell(pan, cell, name) {
     return (cell.sha || []).some(function (s) { return s.name === name; });
   }
+  function xunWeiOf(pan) { return (pan && pan.xun && pan.xun[1]) ? XS.ZHI[(XS.zi(pan.xun[1]) + 9) % 12] : ''; }
   function fillOf(pan, z) { return XSA.fillSourcesOf(pan, z); }
   function tombOf(pan) { return XSA.dayTombsOf(pan); }
   function muTag(pan, z) { return XSA.muKindOf(pan, z); }
@@ -372,9 +373,9 @@
             '类神入墓：旺则为库、衰则为墓；财门先问这财是不是墓神，财支＝日干或本命之墓＝迷眼之财，读墓不读财。',
             '铁律42·368/595', 1);
         }
-        var biCls = cls.filter(function (x) { return hasShaCell(pan, x.c, '闭口') || x.c.zhi === '戌' || x.c.zhi === '亥'; });
+        var biCls = cls.filter(function (x) { return hasShaCell(pan, x.c, '闭口'); });
         if (biCls.length) {
-          add('类神乘闭口', '本门', '类神' + lqs.join('/') + '：' + biCls.map(function (x) { return x.pos + cellGZ(x.c); }).join('、') + '临闭口（戌亥）',
+          add('类神乘闭口', '本门', '类神' + lqs.join('/') + '：' + biCls.map(function (x) { return x.pos + cellGZ(x.c); }).join('、') + '临闭口（旬尾' + xunWeiOf(pan) + '）',
             '闭口压在类神上，先读封住/否（马乘闭口＝动不了、财乘闭口＝不松口、官乘闭口＝不予须该位无力或被克）；先查该位旺衰与填源，旺／有填者只降过程层，不单凭闭口判不予（2026-12-15 改）；戌旺、当令或带六仪者，闭口只写口风紧、流程封、文书写得晚（过程层，不是「不予」）；破法只有冲开且冲神不空。',
             '铁律11', 1);
         }
@@ -423,9 +424,9 @@
     }
 
     // 12. 闭口压日干/发用
-    var biFirst = first && (hasShaCell(pan, first, '闭口') || first.zhi === '戌' || first.zhi === '亥');
+    var biFirst = first && (hasShaCell(pan, first, '闭口'));
     if (biFirst) {
-      add('闭口发用', '通用', '初传' + cellGZ(first) + '临闭口（戌亥/旬中闭口）',
+      add('闭口发用', '通用', '初传' + cellGZ(first) + '临闭口（旬尾' + xunWeiOf(pan) + '）',
         '闭口主隐、言而不露；发用闭口：讼宜止、谋宜密，事难明说；先问封住的是哪一类神。',
         '毕法·闭口卦体两般推', 1);
     }
@@ -554,7 +555,7 @@
       add('玄武/天空', '玄武：' + briefFound(jiangCells(pan, ['玄武'])) + '；天空：' + briefFound(jiangCells(pan, ['天空'])));
       add('内外与末传', '类神干侧（随身/外）：' + (wu.filter(function (x) { return x.pos === '干上' || x.pos === '干阴'; }).length ? '是' : '否') +
         '；支侧（宅/对方处）：' + (wu.filter(function (x) { return x.pos === '支上' || x.pos === '支阴'; }).length ? '是' : '否') +
-        '；末传：' + cellBrief(pan, last) + '；末传闭口：' + ((last && (hasShaCell(pan, last, '闭口') || last.zhi === '戌' || last.zhi === '亥')) ? '是' : '否'));
+        '；末传：' + cellBrief(pan, last) + '；末传闭口：' + ((last && hasShaCell(pan, last, '闭口')) ? '是（旬尾' + xunWeiOf(pan) + '）' : '否'));
       add('回否与应期', '失物先估能不能回（日常七成能回；押不回须硬证：物出四课/类神无生扶/末传闭口）；类神落空/落墓见上；应期查出空/冲空/末传值日');
     } else if (cat === '官讼') {
       add('讼神', '勾陈：' + briefFound(jiangCells(pan, ['勾陈'])) + '；白虎：' + briefFound(jiangCells(pan, ['白虎'])) + '；朱雀：' + briefFound(jiangCells(pan, ['朱雀'])));

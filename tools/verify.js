@@ -274,10 +274,10 @@ check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/p
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.5 关于版本', /v2\.2\.5/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.5';/.test(appSrc) && /内置判据库 2\.2\.5/.test(htmlSrc));
+check('2.2.6 关于版本', /v2\.2\.6/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.6';/.test(appSrc) && /内置判据库 2\.2\.6/.test(htmlSrc));
 check('v2.2.4 默认模型 deepseek-flash（deepseek-chat 已停用）', /aiModel: 'deepseek-flash'/.test(appSrc) && /placeholder="deepseek-flash" list="ai-model-list"/.test(htmlSrc) && /deepseek-v4-pro/.test(htmlSrc) && !/placeholder="deepseek-chat"/.test(htmlSrc));
-check('v2.2.5 关于页判据描述已更新（不再写 v3.12／象典 v2.5）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.20：47 象典 v2\.7/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc));
+check('v2.2.6 关于页判据描述已更新（v3.21，含闭口＝旬尾）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.21：47 象典 v2\.7/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
@@ -477,6 +477,19 @@ check('RUSHOU 含 46 优先级与机检说明', /【优先级】46 五步先行/
   check('硬检∘形无盘面关系词被拦', box.rushouCheck(noRel).missing.some(x => /形/.test(x)), JSON.stringify(box.rushouCheck(noRel).missing));
   check('硬检∘hasRushou 与 rushouCheck 同步', box.hasRushou(good) === true && box.hasRushou(hollow) === false);
   check('补写为两轮并按缺项提示、仍不过不采用', /round < 1/.test(appSrc) && /未过硬检：' \+ miss\.join/.test(appSrc) && /本次结果不采用/.test(appSrc) && /ai\.error = '入手八行硬检未过/.test(appSrc));
+}
+
+
+console.log('== 闭口＝旬尾（v2.2.6）==');
+{
+  const namesOf = (p, z) => ((p.shensha || {})[z] || []).map(x => x.name);
+  const bkPan = XS.qiPan({ manual: true, day: '甲子', jiang: '子', shi: '子', jian: '子', category: '通用', question: '闭口' });
+  check('甲子旬闭口＝酉（不是戌亥）', bkPan.xun === '甲子' && namesOf(bkPan, '酉').includes('闭口') && !namesOf(bkPan, '戌').includes('闭口') && !namesOf(bkPan, '亥').includes('闭口'), JSON.stringify(['酉', '戌', '亥'].map(z => [z, namesOf(bkPan, z)])));
+  check('庚申日（甲寅旬）闭口＝亥、戌不标', pan.xun === '甲寅' && namesOf(pan, '亥').includes('闭口') && !namesOf(pan, '戌').includes('闭口'), JSON.stringify(['戌', '亥'].map(z => [z, namesOf(pan, z)])));
+  const trgSrc = fs.readFileSync(path.join(wwwDir, 'js/triggers.js'), 'utf8');
+  const patSrc = fs.readFileSync(path.join(wwwDir, 'js/patterns.js'), 'utf8');
+  check('触发器/课体不再写死戌亥为闭口', !/zhi === '戌' \|\| [a-z.]*zhi === '亥'/.test(trgSrc) && /xunWeiOf\(pan\)/.test(trgSrc) && !/a === '戌' \|\| a === '亥'/.test(patSrc));
+  check('判据正文：闭口＝旬尾已入全量、旧错句已清', /闭口＝旬尾（旬中癸所乘之支：甲子酉/.test(promptFullTxt) && !/亥、戌两支在旬中可为闭口/.test(promptFullTxt) && !/旬尾（戌亥）/.test(promptFullTxt));
 }
 
 console.log('== 十四门类 ==');
