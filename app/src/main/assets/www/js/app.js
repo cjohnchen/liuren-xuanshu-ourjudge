@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '2.2.3';
+  var APP_VERSION = '2.2.4';
   var XS = window.XS;
   var XSA = window.XSA;
   var XST = window.XST;
@@ -83,7 +83,7 @@
   /* ================= 常量 ================= */
   var DEFAULT_SETTINGS = {
     aiUrl: 'https://api.deepseek.com/chat/completions',
-    aiModel: 'deepseek-chat',
+    aiModel: 'deepseek-flash',
     aiKey: '',
     aiLevel: 'core',
     aiThink: false,
@@ -122,6 +122,9 @@
   settings.yezi = settings.yezi !== false;
   settings.trueSolar = !!settings.trueSolar;
   if (['compact', 'core', 'full'].indexOf(settings.aiLevel) < 0) settings.aiLevel = DEFAULT_SETTINGS.aiLevel;
+  if (/^https:\/\/api\.deepseek\.com\//i.test(settings.aiUrl || '') && settings.aiModel === 'deepseek-chat') {
+    settings.aiModel = 'deepseek-flash';
+  }
   settings.aiThink = !!settings.aiThink;
   settings.aiShao = settings.aiShao !== false;
 
@@ -660,10 +663,10 @@
     if (!el) return;
     var lvl = settings.aiLevel;
     if (lvl === 'full') {
-      el.textContent = '全量判据约 66 万字符，超出多数模型上下文，可能报错或截断；仅建议大上下文模型选用。';
+      el.textContent = '全量判据约 66 万字符（含 47 象典＋41/46/45/42）；需 1M 上下文模型（如 deepseek-flash／deepseek-v4-pro），小上下文模型可能报错或截断。';
       el.style.color = 'var(--cinnabar)';
     } else if (lvl === 'core') {
-      el.textContent = '标准判据约 3.3 万字符，适合常规模型；每次请求都会携带，耗时与费用略增。';
+      el.textContent = '标准判据约 17 万字符（含 47 象典 546 条拟象补遗），适合常规 128K 以上模型；每次请求都会携带，耗时与费用略增。';
       el.style.color = '';
     } else {
       el.textContent = '精简模式仅发送内置要点，最快最省，适合快速试断。';
@@ -1711,7 +1714,7 @@
     var userMsgs = Array.isArray(messages) ? messages : [{ role: 'user', content: String(messages == null ? '' : messages) }];
     var id = 'ai_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
     var payload = {
-      model: settings.aiModel || 'deepseek-chat',
+      model: settings.aiModel || 'deepseek-flash',
       messages: [{ role: 'system', content: system }].concat(userMsgs),
       temperature: typeof opt.temperature === 'number' ? opt.temperature : 0.65,
       stream: false
