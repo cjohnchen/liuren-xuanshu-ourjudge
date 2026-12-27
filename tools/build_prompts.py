@@ -8,7 +8,7 @@
   app/src/main/assets/www/data/prompts.js（桌面副本 desktop/www/data/prompts.js 由 cp 同步）
 
 结构：
-  PROMPT_CORE = SKILL.md（v3.20，去掉 version 行，补 app 入手八行措辞）
+  PROMPT_CORE = SKILL.md（v3.22，去掉 version 行，补 app 入手八行措辞）
                 + 47 象典全文（§一 速查／§三 各门坐标／§九 拟象补遗 546 条）
                 + 46 人随卦走·理气归象规则全文（v2.2.5 起；五步先行，优先于门内硬否与基率）
   PROMPT_FULL = PROMPT_CORE + 全量判据（02／14／03／01／30／27／41／45／42；46 已并入 CORE 不重复）

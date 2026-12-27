@@ -274,10 +274,10 @@ check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/p
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.6 关于版本', /v2\.2\.6/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.6';/.test(appSrc) && /内置判据库 2\.2\.6/.test(htmlSrc));
+check('2.2.7 关于版本', /v2\.2\.7/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.7';/.test(appSrc) && /内置判据库 2\.2\.7/.test(htmlSrc));
 check('v2.2.4 默认模型 deepseek-flash（deepseek-chat 已停用）', /aiModel: 'deepseek-flash'/.test(appSrc) && /placeholder="deepseek-flash" list="ai-model-list"/.test(htmlSrc) && /deepseek-v4-pro/.test(htmlSrc) && !/placeholder="deepseek-chat"/.test(htmlSrc));
-check('v2.2.6 关于页判据描述已更新（v3.21，含闭口＝旬尾）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.21：47 象典 v2\.7/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc));
+check('v2.2.7 关于页判据描述已更新（v3.22，含贵人临辰戌三分）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.22：47 象典 v2\.7/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
@@ -490,6 +490,27 @@ console.log('== 闭口＝旬尾（v2.2.6）==');
   const patSrc = fs.readFileSync(path.join(wwwDir, 'js/patterns.js'), 'utf8');
   check('触发器/课体不再写死戌亥为闭口', !/zhi === '戌' \|\| [a-z.]*zhi === '亥'/.test(trgSrc) && /xunWeiOf\(pan\)/.test(trgSrc) && !/a === '戌' \|\| a === '亥'/.test(patSrc));
   check('判据正文：闭口＝旬尾已入全量、旧错句已清', /闭口＝旬尾（旬中癸所乘之支：甲子酉/.test(promptFullTxt) && !/亥、戌两支在旬中可为闭口/.test(promptFullTxt) && !/旬尾（戌亥）/.test(promptFullTxt));
+}
+
+
+console.log('== 贵人临辰戌三分（v2.2.7）==');
+{
+  const names = (p) => window.XSP.detect(p).map(x => x.name);
+  const mk = (day, jiang, shi) => XS.qiPan({ manual: true, day, jiang, shi, jian: '子', category: '通用', question: '测试' });
+  const by = (day, j, s) => { const n = names(mk(day, j, s)); return { y: n.indexOf('贵虽在狱宜临干') >= 0, yu: n.indexOf('贵临狱') >= 0 }; };
+  const a1 = by('乙丑', '子', '辰');
+  check('乙日昼贵临辰（干上）＝贵虽在狱宜临干、不标贵临狱', a1.y && !a1.yu, JSON.stringify(a1));
+  const a2 = by('乙丑', '申', '辰');
+  check('乙日夜贵临辰（干上）也作贵人临身（不再只看昼贵）', a2.y && !a2.yu, JSON.stringify(a2));
+  const a3 = by('辛丑', '午', '戌');
+  check('辛日昼贵临戌＝贵人临身，不标贵临狱', a3.y && !a3.yu, JSON.stringify(a3));
+  const a4 = by('戊辰', '子', '卯');
+  check('辰日贵人临辰＝入宅，不标贵临狱', !a4.yu, JSON.stringify(a4));
+  const a5 = by('癸酉', '子', '巳');
+  check('余八干贵人临戌＝贵临狱，不标宜临干', a5.yu && !a5.y, JSON.stringify(a5));
+  const patSrc2 = fs.readFileSync(path.join(wwwDir, 'js/patterns.js'), 'utf8');
+  check('目录两格文案已分家（限余八干／乙辛日临身）', /仅余八干且非辰戌日/.test(patSrc2) && /乙辛日占名贵人临身/.test(patSrc2));
+  check('判据正文：贵人临辰戌三分已入全量', /贵人临辰戌三分（毕法 47/.test(promptFullTxt) && /余八干.*始名入狱/.test(promptFullTxt));
 }
 
 console.log('== 十四门类 ==');
