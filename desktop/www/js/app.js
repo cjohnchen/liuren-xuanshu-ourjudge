@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '2.2.2';
+  var APP_VERSION = '2.2.3';
   var XS = window.XS;
   var XSA = window.XSA;
   var XST = window.XST;
@@ -660,7 +660,7 @@
     if (!el) return;
     var lvl = settings.aiLevel;
     if (lvl === 'full') {
-      el.textContent = '全量判据约 41 万字符，超出多数模型上下文，可能报错或截断；仅建议大上下文模型选用。';
+      el.textContent = '全量判据约 66 万字符，超出多数模型上下文，可能报错或截断；仅建议大上下文模型选用。';
       el.style.color = 'var(--cinnabar)';
     } else if (lvl === 'core') {
       el.textContent = '标准判据约 3.3 万字符，适合常规模型；每次请求都会携带，耗时与费用略增。';

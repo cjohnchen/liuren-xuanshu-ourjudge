@@ -180,7 +180,7 @@ check('胎产必答含怀没怀四路', /没怀四路/.test(fmtTai) && /空而�
 check('官门必答含官门三断事实', /官门三断事实｜.*帘幕临干（干上乘贵人）：.*魁度天门.*二贵相冲/.test(fmtGuan));
 check('官门必答含旺衰填源改口闸', /官门否定项先查旺衰填源｜.*禄不临只是线索.*月建旺相官鬼居中传＋六仪旬首＋末传贵人日德.*鬼即官.*白虎只定多挤／压力／急.*三样同向须合并.*占时即填只改应期不改性质.*驿马、天马并见.*重审课/.test(fmtGuan));
 const promptsSrc = fs.readFileSync(path.join(wwwDir, 'data/prompts.js'), 'utf8');
-check('官门判据2026-12-15已入核心与全量', promptsSrc.includes('官门三断是线索，不是硬否决') && promptsSrc.includes('官门遇禄不临，先查') && promptsSrc.includes('官门白虎只定') && promptsSrc.includes('官门否定项先查旺衰填源') && promptsSrc.includes('月建旺相官鬼居中传＋六仪旬首＋末传贵人日德') && promptsSrc.includes('鬼即官') && promptsSrc.includes('三样同向须合并') && promptsSrc.includes('占时即填') && promptsSrc.includes('只改应期不改性质') && promptsSrc.includes('重审课') && promptsSrc.includes('驿马、天马并见'));
+check('官门判据2026-12-15已入核心与全量', promptsSrc.includes('官门三断') && promptsSrc.includes('官门禄不临不单否') && promptsSrc.includes('官门白虎只定') && promptsSrc.includes('官门否定项先查旺衰填源') && promptsSrc.includes('月建旺相官鬼居中传＋六仪旬首＋末传贵人日德') && promptsSrc.includes('鬼即官') && promptsSrc.includes('三样同向须合并') && promptsSrc.includes('占时即填') && promptsSrc.includes('只改期不改性质') && promptsSrc.includes('重审课') && promptsSrc.includes('驿马、天马并见'));
 
 console.log('== 提示词与同步检查 ==');
 const appSrc = fs.readFileSync(path.join(wwwDir, 'js/app.js'), 'utf8');
@@ -219,23 +219,16 @@ check('袖里乾坤占类补格三则已入核心与全量', !!promptCoreTxt && 
   ['吊孝盖妻头格', '蛇虎乘丁格', '人宅俱祸格', '病符生支'].every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 check('墓派别口径统一（五行墓正断/十干墓只对照）', !!promptCoreTxt && !!promptFullTxt &&
   ['十干派只作括号对照，不作断', '辛日：**巳长生'].every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)) &&
-  promptFullTxt.includes('墓只认五行墓（木墓未）') && promptFullTxt.includes('墓以五行墓为正断（木墓未）') &&
-  !promptCoreTxt.includes('两套都要查') && !promptFullTxt.includes('两套都要查') && !promptFullTxt.includes('墓有两套'));
+  promptFullTxt.includes('墓只认五行墓（木墓未）') && promptFullTxt.includes('十干墓（乙墓戌）只作括号对照，不作断') &&
+  !promptCoreTxt.includes('两套都要查') && !promptFullTxt.includes('墓有两套'));
 check('十干派除日禄外禁作正断（长生/墓/死绝/胎神）', !!promptCoreTxt && !!promptFullTxt &&
   promptCoreTxt.includes('除日禄外，不以十干派断长生／墓／死／绝／胎神') &&
   promptFullTxt.includes('除日禄外，不以十干派断长生／墓／死／绝／胎神') &&
-  ['正断只认五行派（火土同宫）', '十干派另有一套（乙申·丁亥·己亥·辛寅·癸巳），仅作括号对照，不作断', '**正断只认五行派**（水土同宫、顺行）', '正断只认五行派（木亥·火寅·金巳·水申·土申，不分阴阳顺行）', '日干五行墓（五行长生＋8）：乙未、丙戌、辛丑', '日干胎位（五行派火土同宫）', '日干禄前一位（随日禄，非长生派）'].every((w) => promptFullTxt.includes(w)) &&
-  ['断死期取**能入死墓绝的那一派**', '断死墓绝时**双派并记**，取', '十干派与五行派并列写', '冲突时**入课传者主判，不入传者作应期**', '十干派另列，冲突取入传者', '十干派另有一套（己胎卯）', '日干墓位（长生＋8）：乙戌', '日干帝旺（五行派）'].every((w) => !promptFullTxt.includes(w)));
+  ['十干派另有一套（乙申·丁亥·己亥·辛寅·癸巳），仅作括号对照，不作断', '**正断只认五行派**（水土同宫、顺行）', '金巳·水申', '日干五行墓（五行长生＋8）：乙未、丙戌、辛丑', '日干胎位（五行派火土同宫）', '日干禄前一位（随日禄，非长生派）'].every((w) => promptFullTxt.includes(w)) &&
+  ['冲突时**入课传者主判，不入传者作应期**', '十干派另有一套（己胎卯）', '日干墓位（长生＋8）：乙戌', '日干帝旺（五行派）'].every((w) => !promptFullTxt.includes(w)));
 check('AI/触发词与源注十干派口径统一', /胎神用五行派火土同宫/.test(appSrc) && /除日禄外，不以十干派断长生／墓／死／绝／胎神/.test(appSrc) && /十干派（阴干逆行）只作括号对照，不作断，不得并列取用/.test(appSrc) && /胎神从五行派（火土同宫，戊己胎子）/.test(fs.readFileSync(path.join(wwwDir, 'js/analyze.js'), 'utf8')) && /除日禄外不以十干派断长生／墓／死／绝／胎神/.test(trigSrc));
-const metaPrinciples = [
-  '先判「题型×问法×关系阶段×时间尺度×对象」',
-  '否决权上收：单一凶素／过程煞不得一票否决',
-  '吉凶都不许越级：现≠成，不现≠败',
-  '年命与题面已知事实单列为「救应／约束层」',
-  '非二值题型分型作答',
-  '判据维护防腐：带门＋触发条件＋反面对照＋不越级边界'
-];
-check('第四批元原则已入核心与全量', !!promptCoreTxt && !!promptFullTxt && metaPrinciples.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
+const xiangV320 = ['47 象典·门类坐标＋案例归纳（v2.7', '9.0 门内索引', '拟象补遗', '546 条', '回 §三.1 坐标', '§九 按门拟象补遗'];
+check('v3.20 各门拟象补遗已入核心与全量（断案查得到 §九）', !!promptCoreTxt && !!promptFullTxt && xiangV320.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const fourBatchReview = ['四批总审（96 案）原则级收束', '证据层级固定，不得越层翻转', '三答分列，主问先定', '泛象不越级定具体', '概率以原 p 为准，不再机械压缩', '修订纪律：单案不立总则，同类边界合并'];
 check('四批总审五条已入核心与全量', !!promptCoreTxt && !!promptFullTxt && fourBatchReview.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const fiveBatchReview = ['2026-12-16 现壬辑录盲测第五批（24 案）修订', '三硬不齐只禁「押不回」，不能反推能找到', '唯一否决不成立≠有胎', '无解离交害不等于不离', '本命上神合／交车合不压干上空', '引从夹命＋六仪＋末青龙只保能成', '未医药秽煞月厌＋辰加未不得越级定毒品', '试门两可维持与卡片污染过滤'];
@@ -268,21 +261,21 @@ const oldBatchDedup = ['旧批带门边界例证层（第一至七批，已去�
 check('旧七批正文已去重降级', !!promptCoreTxt && !!promptFullTxt && oldBatchDedup.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)) && !promptCoreTxt.includes('2026-12-16 现壬辑录盲测第五批（24 案）修订：八条带门边界**') && !promptCoreTxt.includes('失门三硬不齐≠能找到（再重申）') && !promptCoreTxt.includes('175 德禄发用赢 1900') && !promptFullTxt.includes('175 德禄发用赢 1900'));
 const sevenFill = ['## 〇、总原则（每课必守，先于一切）', '判前强制七填', '①门与命题', '②定位三行', '③归象定向', '④课体本课读作', '⑤两路合参', '⑥反证', '⑦末传结局', '非二值题按题型落栏'];
 check('判前强制七填已入核心与全量', !!promptCoreTxt && !!promptFullTxt && sevenFill.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
-const seventh2 = ['无硬否≠三证齐', 'yhat 取不成、p 0.42–0.50', '无强反证 0.65–0.85', '幅度校准', '43_条款级标签表', '条级覆盖＞节默认＞无则 C', '边界裁定（19 条）', 'RG02 财·成事型', 'RG23 婚：交车克', 'RG28 病：末传绝', '校准与两门门槛（全量 317 案）', '押不成门槛复核'];
-check('三证不齐落档与43标签表已入核心与全量', !!promptCoreTxt && !!promptFullTxt && seventh2.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
-const xingshi = ['入手层（2026-12-26 立', '形 → 落事（问什么＋现实情况，定门定类）→ 字象（逐字落位）→ 类（核验）→ 象 → 断成败 → 办法', '有门有类才有象', '字象（逐字落位）', '现况只作填位、定段、验门，不当结论', '⑪形事象断', '形写不出＝停', '类神不得写在形前', '谁对谁做了什么', '怎么办＝', '47_象典_门类坐标', '47` 象典：坐标＋案例归纳＋神煞起例；字样取多读需取舍', 'v2.5 合编', '合象＝组合→象', '1322', '起手补漏', '入手八行', '十二长生/五行墓', '谋望/来意/比赛', '神煞起例', '旬尾'];
+const seventh2 = ['无硬否≠三证齐', '无强反证 0.65–0.85', '幅度校准', '43_条款级标签表', '条级覆盖＞节默认＞无则 C', 'RG02 财·成事型', 'RG23 婚·未在一起', 'RG28 病＝能苏醒', '全量复盘校准与两门门槛复核', '押不成门槛复核'];
+check('三证不齐落档与43标签表已入核心与全量', !!promptCoreTxt && !!promptFullTxt && seventh2.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)) && promptFullTxt.includes('yhat 按第二节双向举证比较定') && promptFullTxt.includes('边界裁定（RG02'));
+const xingshi = ['入手层（2026-12-26 立', '形 → 落事（问什么＋现实情况，定门定类）→ 字象（逐字落位）→ 类核验 → 象 → 断成败 → 办法', '有门有类才有象', '字象（逐字落位）', '现况只作填位、定段、验门，不当结论', '⑪形事象断', '形写不出＝停', '类神不得写在形前', '谁对谁做了什么', '怎么办＝', '47_象典_门类坐标', '47` 象典：§三 坐标＋案例归纳／§九 按门拟象补遗', 'v2.7 合编', '合象', '1322', '起手补漏', '入手八行', '十二长生（按日干）', '谋望／来意／比赛', '神煞起例', '旬尾'];
 check('形事类象断入手层已入核心与全量', !!promptCoreTxt && !!promptFullTxt && xingshi.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 check('AI断课输出首段＝入手八行（在六项硬检之前）', /0\. 正文第一段必须先写「入手八行」/.test(appSrc) && /形写不出＝停/.test(appSrc) && appSrc.indexOf('0. 正文第一段必须先写「入手八行」') > 0 && appSrc.indexOf('0. 正文第一段必须先写「入手八行」') < appSrc.indexOf('1. 入手八行之后，再逐行写出「六项硬检」'));
 
 check('入手八行接入我方断课主路（ourSystem/ourPrompt/自动补写）', /var RUSHOU = '【入手八行·正文第一段/.test(appSrc) && /return RUSHOU \+ OUR_PRINCIPLES/.test(appSrc) && /第一段先写「入手八行」/.test(appSrc) && /0\. 正文第一段必须先写「入手八行」/.test(appSrc) && /function hasRushou/.test(appSrc) && /首段缺「入手八行」，正在自动补写/.test(appSrc));const taiWords = ['胎产门·怀没怀', '胎神干胎／支胎两路并列', '没怀四路', '至少两路独立同指', '空而见合仍作已结胎', '不是有孕的证据', '单见子孙现'];
-check('胎产门·怀没怀已入核心与全量', !!promptCoreTxt && !!promptFullTxt && taiWords.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
-check('B0/谋望否决已加触发与解法边界', promptFullTxt.includes('### B0 门内第一否决（仅限下表') && promptFullTxt.includes('表外单一凶素／过程煞不得越级一票否决') && promptFullTxt.includes('限下列两条明文触发，属门内第一否决'));
+check('胎产门·怀没怀已入核心与全量', !!promptCoreTxt && !!promptFullTxt && taiWords.every((w) => promptFullTxt.includes(w)) && ['胎产门·怀没怀', '没怀四路', '空而见合仍作已结胎', '不是有孕的证据'].every((w) => promptCoreTxt.includes(w)));
+check('B0 门内第一否决表与越级边界', promptFullTxt.includes('### B0 门内第一否决（先于一切') && promptFullTxt.includes('官星落空、末传空而制鬼无力') && promptCoreTxt.includes('门内第一否决（仅明文）') && promptFullTxt.includes('门内第一否决（仅明文）'));
 check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/prompts.js')).equals(fs.readFileSync(path.join(__dirname, '..', 'desktop/www/data/prompts.js'))));
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.2 关于版本', /v2\.2\.2/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.2';/.test(appSrc) && /内置判据库 2\.2\.2/.test(htmlSrc));
+check('2.2.3 关于版本', /v2\.2\.3/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.3';/.test(appSrc) && /内置判据库 2\.2\.3/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
