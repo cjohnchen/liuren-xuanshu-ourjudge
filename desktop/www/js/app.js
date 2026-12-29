@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '2.2.9';
+  var APP_VERSION = '2.2.10';
   var XS = window.XS;
   var XSA = window.XSA;
   var XST = window.XST;
@@ -22,7 +22,6 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function signed(n) { n = Math.round((Number(n) || 0) * 10) / 10; return (n > 0 ? '+' : '') + n; }
   function toDateStr(ts) {
     var d = new Date(ts);
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
@@ -90,8 +89,28 @@
     aiShao: true,
     trueSolar: false,
     longitude: 116.4,
-    yezi: true
+    yezi: true,
+    kbOpts: null,
+    kbBudget: 150000
   };
+
+  var KB_SOURCES = [
+    { key: 'jiyin', label: '集应钤' },
+    { key: 'liqi', label: '理气' },
+    { key: 'zhizhi', label: '直指' },
+    { key: 'keti', label: '课体象义' },
+    { key: 'kejing', label: '课经' },
+    { key: 'kelibifa', label: '课例毕法' },
+    { key: 'xiangyi', label: '取象' },
+    { key: 'liuqin', label: '六亲取象' },
+    { key: 'changsheng', label: '长生十二宫' },
+    { key: 'tjcl', label: '天将乘临' },
+    { key: 'flz', label: '分类占验（按门）' },
+    { key: 'shensha', label: '神煞释义' },
+    { key: 'same', label: '同盘古案' },
+    { key: 'guji', label: '古籍摘句（按门）' }
+  ];
+  var DEFAULT_KB_OPTS = KB_SOURCES.map(function (s) { return s.key; });
 
   var CASE_CAT_LABEL = {
     '通用': '通用', '终身': '终身', '财运': '财运', '婚姻': '婚姻', '疾病': '疾病', '功名': '功名',
@@ -99,7 +118,7 @@
     '胎产': '胎产', '天时': '天时'
   };
   var CASE_CAT_KEYS = ['通用', '终身', '财运', '婚姻', '疾病', '功名', '前程', '考试', '出行', '失物', '官讼', '家宅', '胎产', '天时'];
-  var SRC_CLASS = { '神言易': 'src-sy', '汇选': 'src-hx', '冯案': 'src-feng', '现壬': 'src-xr', '镜雪': 'src-jx', '观变': 'src-gb' };
+  var SRC_CLASS = { '神言易': 'src-sy', '冯案': 'src-feng', '现壬': 'src-xr', '镜雪': 'src-jx', '观变': 'src-gb' };
   function srcClass(s) { return /^观变/.test(s || '') ? 'src-gb' : (SRC_CLASS[s] || ''); }
   var FEEDBACK_LABEL = { pending: '待观察', hit: '应验', partial: '部分应验', miss: '不应验', unknown: '存疑' };
 
@@ -128,10 +147,12 @@
   }
   settings.aiThink = !!settings.aiThink;
   settings.aiShao = settings.aiShao !== false;
+  if (!Array.isArray(settings.kbOpts)) settings.kbOpts = DEFAULT_KB_OPTS.slice();
+  else settings.kbOpts = settings.kbOpts.filter(function (k) { return DEFAULT_KB_OPTS.indexOf(k) >= 0; });
+  settings.kbBudget = Number(settings.kbBudget) || 150000;
 
   var state = {
     pan: null,
-    report: null,
     cat: '通用',
     chart: 'grid',
     timeMode: 'now',
@@ -146,6 +167,11 @@
     caseQ: '',
     caseLimit: 30,
     casesLoaded: false,
+    kbCat: '全部',
+    kbQ: '',
+    kbLimit: 30,
+    kbEntries: [],
+    learnMsgs: [],
     modalSeq: 0,
     sameToken: 0
   };
@@ -165,11 +191,9 @@
     try {
       state.pan = last.pan;
       state.cat = last.cat || last.pan.category || '通用';
-      state.report = XSA.analyze(state.pan, state.cat);
       state.review = (last.review && last.review.text != null) ? last.review : null;
     } catch (e) {
       state.pan = null;
-      state.report = null;
     }
   })();
 
@@ -385,7 +409,8 @@
     if (tab === 'pan') renderPan();
     if (tab === 'duan') renderDuan();
     if (tab === 'cases') openCasesScreen();
-    if (tab === 'mine') renderMine();
+    if (tab === 'kb') renderKbScreen();
+    if (tab === 'mine') { renderMine(); renderKbOpts(); }
     if (!silent) window.scrollTo(0, 0);
   }
 
@@ -418,7 +443,6 @@
       b.classList.toggle('active', b.getAttribute('data-cat') === cat);
     });
     if (state.pan) {
-      try { state.report = XSA.analyze(state.pan, cat); } catch (e) { return; }
       resetAI();
       renderPanMeta();
       renderDuan();
@@ -694,7 +718,6 @@
   /* ================= 排盘 ================= */
   function afterCast(pan) {
     state.pan = pan;
-    state.report = XSA.analyze(pan, state.cat);
     state.review = null;
     resetAI();
     persistLast();
@@ -857,10 +880,7 @@
 
   /* ================= 盘面渲染 ================= */
   function renderPan() {
-    var has = !!(state.pan && state.report);
-    if (state.pan && !state.report) {
-      try { state.report = XSA.analyze(state.pan, state.cat); } catch (e) { has = false; }
-    }
+    var has = !!state.pan;
     var empty = $('#pan-empty'), body = $('#pan-body');
     if (empty) empty.classList.toggle('hidden', has);
     if (body) body.classList.toggle('hidden', !has);
@@ -1286,53 +1306,13 @@
   }
 
   function renderDuan() {
-    var has = !!(state.pan && state.report);
+    var has = !!state.pan;
     var empty = $('#duan-empty'), body = $('#duan-body');
     if (empty) empty.classList.toggle('hidden', has);
     if (body) body.classList.toggle('hidden', !has);
     if (!has) return;
 
     renderDuanCats();
-    var p = state.pan, r = state.report;
-
-    var factors = (r.factors || []).map(function (f) {
-      var cls = f.delta > 0 ? ' pos' : (f.delta < 0 ? ' neg' : '');
-      return '<span class="factor' + cls + '" title="' + esc(f.why || '') + '">' +
-        esc(f.name) + ' <b>' + signed(f.delta) + '</b></span>';
-    }).join('');
-
-    var vc = $('#verdict-card');
-    if (vc) {
-      vc.innerHTML =
-        '<div class="verdict-main">' +
-          '<div class="verdict-label ' + esc(r.verdict.key) + '">' + esc(r.verdict.label) + '</div>' +
-          '<div class="verdict-note">' + esc(r.verdict.note) + '</div>' +
-        '</div>' +
-        (factors ? '<div class="factors">' + factors + '</div>' : '');
-    }
-
-    var sc = $('#duan-summary');
-    if (sc) {
-      sc.innerHTML = '<div class="summary-headline">' + esc(r.headline) + '</div>' +
-        '<div class="summary-text">' + esc(r.summary) + '</div>';
-    }
-
-    var box = $('#duan-sections');
-    if (box) {
-      box.innerHTML = r.sections.map(function (s) {
-        var lines = (s.lines || []).map(function (l) {
-          return '<div class="report-line' + (l.tone ? ' tone-' + l.tone : '') + '">' +
-            '<span class="rl">' + esc(l.label || '') + '</span>' +
-            '<span class="rt">' + esc(l.text || '') + '</span></div>';
-        }).join('');
-        return '<article class="card section-card">' +
-          '<div class="section-head"><span class="section-icon">' + esc(s.icon || '·') + '</span>' +
-          '<h3>' + esc(s.title) + '</h3></div>' +
-          '<div class="section-lines">' + lines + '</div>' +
-          (s.note ? '<p class="section-note">' + esc(s.note) + '</p>' : '') +
-        '</article>';
-      }).join('');
-    }
     renderAiOutput();
   }
 
@@ -1398,14 +1378,7 @@
   }
 
   function buildAiUserPrompt(contextText) {
-    var p = state.pan, r = state.report;
-    var detail = '';
-    (r.sections || []).forEach(function (s) {
-      var block = '【' + s.title + '】\n' + (s.lines || []).map(function (l) {
-        return l.label + '：' + l.text;
-      }).join('\n') + '\n';
-      detail += block;
-    });
+    var p = state.pan;
     var triggerBlock = '';
     if (XST && typeof XST.format === 'function') {
       try { triggerBlock = XST.format(p, state.cat); } catch (e) { triggerBlock = ''; }
@@ -1413,9 +1386,8 @@
     var schoolBlock = '';
     try { schoolBlock = XSA.schoolNote(p); } catch (e) { schoolBlock = ''; }
     var ctx = String(contextText == null ? '' : contextText).trim();
-    return '请依据下列六壬盘、离线象解与「本课触发判据 / 本门必答」，写一份传统六壬断课。\n\n' +
+    return '请依据下列六壬盘与「本课触发判据 / 本门必答」，写一份传统六壬断课。\n\n' +
       XSA.panToText(p) + '\n\n' +
-      detail + '\n' +
       (triggerBlock ? triggerBlock + '\n\n' : '') +
       '【断前必做】\n' +
       '0. 正文第一段必须先写「入手八行」（每项一行，写在「总体判断」之前；形写不出＝停，只回「形未出，缺：…」）：形＝…｜落事：问事＝…｜现况＝…｜人位＝…｜类核验＝…｜字象（逐字落位：字→门×类→象｜取舍；未识写未识）＝…｜象＝…｜动势→断＝…｜办法＝…（指到盘上某形）。\n' +
@@ -1428,7 +1400,8 @@
       '\n【流派取法】\n' + (schoolBlock || XSA.SCHOOL_SHORT || '') + '\n\n' +
       (ctx ? '【用户补充背景】\n' + ctx + '\n\n' : '【用户补充背景】\n（用户跳过，未补充）\n\n') +
       '占问：' + (p.question || '未填写') + '\n门类：' + state.cat +
-      (p.ming ? '\n本命：' + p.ming : '') + (p.nian ? '\n行年：' + p.nian : '');
+      (p.ming ? '\n本命：' + p.ming : '') + (p.nian ? '\n行年：' + p.nian : '') +
+      (function () { var kb = kbContextFor(p, state.cat); return kb ? '\n\n' + kb : ''; })();
   }
 
   /* ---------------- 断前 1–3 个关键背景确认 ---------------- */
@@ -1511,7 +1484,7 @@
   }
 
   function openAiContextDialog() {
-    if (!state.pan || !state.report) { toast('请先起一局'); return; }
+    if (!state.pan) { toast('请先起一局'); return; }
     var pan = state.pan, cat = state.cat;
     var qs = aiContextQuestions(pan, cat);
     var html = '<p class="muted small">断前先确认 1–3 个关键背景，AI 会据此校准定位与取象；不想填可跳过，也可在断后继续追问。</p>';
@@ -1577,7 +1550,7 @@
     '输出顺序：开篇先逐行写六项硬检（命题卡／三态／候选表／校准／类神旁线／另一读），再写「总体判断」（正反合参后的最终断语，直说结论、轻重、把握，并写明 p=…），再写「事理链与要素定位」与「候选定位表」，再写「判断细节」（按四层：盘面事实、判据推断、语境假设、待现实核实）。'
   ].join('\n');
 
-  var AI_OUTPUT_REQUIREMENTS = '请基于用户提供的六壬盘、离线象解、本课触发判据、本门必答与用户补充背景，用中文写出结构化断课：' +
+  var AI_OUTPUT_REQUIREMENTS = '请基于用户提供的六壬盘、本课触发判据、本门必答与用户补充背景，用中文写出结构化断课：' +
     '0. 正文第一段必须先写「入手八行」（每项一行，不得省略、合并或用占位符，写在「六项硬检」之前；按 SKILL 判词顺序与 45 ⑪：形→落事→人位→类核验→字象→象→断→办法；46·R0.1 认形五步＝认形→落事[定门定类]→字象[逐字落位]→成象→断→办法，其中字象在落事定门定类后补入，输出判词按前述八行顺序）：' +
     '形＝…｜落事：问事＝…｜现况＝…｜人位＝…｜类核验＝…｜字象＝（逐字落位：字→门×类→象｜取舍；未识写未识）｜象＝…｜动势→断＝…｜办法＝…（指到盘上某形）；' +
     '形＝盘上两处以上的位置关系（加临／进退／夹引从／空破墓闭／格名／逼克／合冲）；形写不出＝停——只回「形未出，缺：…」不出结论；类神不得写在形前；字象未定门类不填；象必须是一句「谁 对 谁 做了什么」白话句，不许写成条款或三证；现况只作填位、定段、验门，不当结论；断＝动势对二值，应期后置；办法从象的阻点／通路出，不许套话；' +
@@ -1674,7 +1647,7 @@
   }
 
   // === 我方 4.0 断课方法（principles + 判据 + ORACLE 恒拼 + 课体辞典）===
-  var OUR_PRINCIPLES = `【总原则（每课必守，先于一切）】\n1. 详细看盘面：四课三传、天将、六亲、神煞、旬空、禄马、年命逐位看过，落到位次、旺衰、空墓绝、刑冲合害。看盘必检位次（每课逐位写过、不许遗漏）：①发用（初传）②干上③时（占时地支，非时上神／太阳）——三处必看、已做实即已成判断主快、末传与盘外不得压反转；④年命入四课三传（落干上/支上/四课/三传）必看；⑤年命上的类神、救神（子孙/天医/生气/德神/贵人）必看、须点名其位与旺衰空实、不许漏。年命最要紧、能反转局面、是唯一能翻案之处——年命不受\"末传与盘外不压已成判断\"之限（该铁律盘外神将指行年/太岁/月建，年命除外），命上见类神救神旺相不空或年命入传克应即可翻案，但须有据、不许空口拿年命二字翻案；官门青龙主象仍按官门专章独立成立。\n2. 课体课格与判据一起看：先认门、查课体强弱，写出「本课读作」，再逐条核对判据。\n3. 对判据要仔细研读：主句与限句一起看，门、类、位次、层都对上才许用，不许只抄半句或自造。\n4. 不分门跨而错用：别门的否决项、主轴、读法不许搬用（如空墓绝在病门与财官门相反）。\n5. 类不同，同一判据意义不同：先定「这一位在这道题里是谁」，再按本门本类读。\n6. 明文铁律不漏：六十一条铁律与〇前总则逐条自查，落点须能回查库内原文。\n\n8. ★硬约束·末传与盘外不得压已成判断（对应 SKILL 总原则9）：凡初传（发用）／干上／时已把本题判断做实，即为已成判断、主快；末传与四课三传之外的神将（行年／太岁／月建等盘外神将）一律只表\"以后变化／尾声\"，不得翻案、不得下调已成结论的把握度，严禁据末传或盘外神将把已成判断改判；唯初传／干上／时未能定论时，末传才升为结局判据。**年命是唯一例外**：年命（本命／行年）能反转局面、最要紧，入四课三传要看、命上类神救神也要看，命上见类神／救神旺相不空或年命入传克应即可翻案——此项不入\"盘外不压\"之列（详见总原则1④⑤），但须有据、不许空口拿\"年命\"二字翻案；官门青龙主象仍按官门专章独立成立，年命作翻案须并断、不单独压青龙。末传空在问\"成不成\"时默认是应期不是否决（出空即应、只主迟，须写\"出空何月／何日、谁冲谁填\"），唯真玄空破碎才否决。\n9. ★硬约束·官门青龙主象与格线并列参看、非双开关；青龙主象是能升与否唯一开关（对应 SKILL 总原则8＋附：官门·青龙）：凡问官职、功名、升迁、大官，两线各自下断、并列写入「青龙主象＝＿｜格线＝＿」，不许互相压制——甲·青龙主象线（青龙＝这个官本身与上级恩眷，主象非加分吉神，铁律74\"吉神只改过程\"不适用）：成立三验①有气＝旺相不空，或虽休囚／落空，得月建同支生合填实、禄／印／马生扶合龙、年命官星／行年填源；②得位＝临干／发用／末传／行年／本命上／加临干支；③得助＝禄印马（须生扶合龙，非盘上见禄印马即算）、城吏／皇诏／天诏／皇恩／太常官星／太岁贵人／官局。有气＋得位先记成；无气／落空但得位＋有填源／得助＝可成但降成色／主迟／过程层；无气无位无填才判不成。月将只是一神煞，月将乘青龙须月将本身不空不破不受克，不得用「月将不空」压空亡／大象凶。禄印马生扶只认四课三传中实际出现者＋年命／行年填源；太岁／月建／日德及其余盘外禄马不入甲线、不得压青龙或下调其结论，至多作旁参写入备注。乙·格线（轩盖／铸印／断轮等）只定格成／程序／成色，只管升迁格这一支。两线关系：格不成只否决格线自身，不得否决青龙主象、不得压其把握度、不得据此判升迁不成，青龙旺也不掩盖格不成。青龙主象成立后，官星禄马入不入传／旺不旺／空不空／闭口／坐墓／格成不成／末传空一律只降「升哪一级／多快／到不到任／有无周折」，不改「能升」方向（差遣论禄马、封荫论皇诏六合、上疏／参劾／去留／满任／善后各归本象）。官门判前两行强制：主象行＝有气(旺相不空／填源)｜得位(临干发用末传行年本命)｜得助(禄印马生扶／城吏皇诏等)｜月将是否不空不破；空行＝所空何位(财/墓/官鬼/破碎)｜是否真破碎｜出空何月/日、谁冲谁填。\n10. ★硬约束·禄不作兄弟、非劫财、不主竞争；盘外禄马分层（对应 SKILL 附条）：日禄只读俸禄、待遇、名分、职业本身，不得把禄当兄弟爻／比肩／劫财，竞争只看兄弟／比劫，不得写「他人之禄＝竞争者」「禄为兄弟来夺财」；「禄空／禄受克／禄被夺」只主待遇虚、名分未落、位置不稳或本人条件受损，不读成被兄弟劫财／被同行竞争顶替。禄印马作\"生扶\"证据认四课三传中实际出现者；年命／行年见禄印马可作填源翻案；太岁、月建、日德及其余盘外禄马\"不入传／落空／受克\"不得作为否决或下调青龙主象的理由，最多作旁参写入备注，不进主象判断。帘幕贵人只按日干贵位起，丑未仅甲戊庚日成立，不许见丑未就当帘幕、不许单凭帘幕临干断落选。\n11. ★硬约束·看盘必检位次（每课逐位写过、写进判词，漏一处＝没看盘不许出断语；对应 SKILL 总原则1）：①发用（初传）、②干上、③时（占时地支本身，非时上神／太阳）三处必看、已做实即已成判断主快、末传与盘外不得压反转；④年命（本命／行年）入四课三传（落干上／支上／四课／三传任一位）必看、逐位写出落点与命上神；⑤年命上的类神、救神（子孙／天医／生气／德神／贵人）必看、须点名其位与旺衰空实、不许漏、不许因\"盘外\"而跳过。年命最要紧、能反转局面、唯一能翻案——年命（本命／行年）不受\"末传与盘外神将不压已成判断\"之限（该铁律的\"盘外神将\"指行年／太岁／月建等，年命除外），命上见类神／救神旺相不空或年命入传克应即可翻案、须有据、不许空口拿\"年命\"二字翻案；官门青龙主象仍按官门专章独立成立，年命作翻案须并断、不单独压青龙。\n12. ★凡课必读·凡占总诀通用断法（《壬窍》，读法层不改成败）：①阴神为事之主——阳神为现阴神为藏，吉凶系于阴神，类在地盘即阴神、天盘即阳神，必看类神阴阳神生克；②重年命不重类神——凶神欲年命制之、吉神欲年命生合之，年命有路则应、临身虽无路亦应；③因类为言——所占何事看何类，非其事类勿言，类到则神煞应之、神煞随类而变；④月建引出——藏现俱无全无根柢须月建引出反凶为吉；⑤八占八门——正时先锋／时上值事／日上外事／辰上内事／初发端／中移易／末归计／年命变体；⑥喜惧空亡——凶神喜空吉神惧空、游行空尚存二三落底空全无；⑦课体吉凶随门转——最吉之课占病则凶；⑧四位占取用爻——三阴一阳以阳为用、三阳一阴以阴为用、二阴二阳以将为用；⑨旺衰第一枢机——旺从四时／相生／随日辰／从多，用神为衰旺之本；⑩丁主变动马主迁动。限句：本节只定认象读法与应期，不新增吉凶、不推翻案卷成败；官门青龙唯一开关、幕贵口径、年命唯一翻案按案卷／已定铁律。`;
+  var OUR_PRINCIPLES = `【总原则（每课必守，先于一切）】\n1. 详细看盘面：四课三传、天将、六亲、神煞、旬空、禄马、年命逐位看过，落到位次、旺衰、空墓绝、刑冲合害。看盘必检位次（每课逐位写过、不许遗漏）：①发用（初传）②干上③时（占时地支，非时上神／太阳）——三处必看、已做实即已成判断主快、末传与盘外不得压反转；④年命入四课三传（落干上/支上/四课/三传）必看；⑤年命上的类神、救神（子孙/天医/生气/德神/贵人）必看、须点名其位与旺衰空实、不许漏。年命最要紧、能反转局面、是唯一能翻案之处——年命不受\"末传与盘外不压已成判断\"之限（该铁律盘外神将指行年/太岁/月建，年命除外），命上见类神救神旺相不空或年命入传克应即可翻案，但须有据、不许空口拿年命二字翻案；官门青龙主象仍按官门专章独立成立。\n2. 课体课格与判据一起看：先认门、查课体强弱，写出「本课读作」，再逐条核对判据。\n3. 对判据要仔细研读：主句与限句一起看，门、类、位次、层都对上才许用，不许只抄半句或自造。\n4. 不分门跨而错用：别门的否决项、主轴、读法不许搬用（如空墓绝在病门与财官门相反）。\n5. 类不同，同一判据意义不同：先定「这一位在这道题里是谁」，再按本门本类读。\n6. 明文铁律不漏：六十一条铁律与〇前总则逐条自查，落点须能回查库内原文。\n\n8. ★硬约束·末传与盘外不得压已成判断（对应 SKILL 总原则9）：凡初传（发用）／干上／时已把本题判断做实，即为已成判断、主快；末传与四课三传之外的神将（行年／太岁／月建等盘外神将）一律只表\"以后变化／尾声\"，不得翻案、不得下调已成结论的把握度，严禁据末传或盘外神将把已成判断改判；唯初传／干上／时未能定论时，末传才升为结局判据。**年命是唯一例外**：年命（本命／行年）能反转局面、最要紧，入四课三传要看、命上类神救神也要看，命上见类神／救神旺相不空或年命入传克应即可翻案——此项不入\"盘外不压\"之列（详见总原则1④⑤），但须有据、不许空口拿\"年命\"二字翻案；官门青龙主象仍按官门专章独立成立，年命作翻案须并断、不单独压青龙。末传空在问\"成不成\"时默认是应期不是否决（出空即应、只主迟，须写\"出空何月／何日、谁冲谁填\"），唯真玄空破碎才否决。\n9. ★硬约束·官门青龙主象与格线并列参看、非双开关；青龙主象是能升与否唯一开关（对应 SKILL 总原则8＋附：官门·青龙）：凡问官职、功名、升迁、大官，两线各自下断、并列写入「青龙主象＝＿｜格线＝＿」，不许互相压制——甲·青龙主象线（青龙＝这个官本身与上级恩眷，主象非加分吉神，铁律74\"吉神只改过程\"不适用）：成立三验①有气＝旺相不空，或虽休囚／落空，得月建同支生合填实、禄／印／马生扶合龙、年命官星／行年填源；②得位＝临干／发用／末传／行年／本命上／加临干支；③得助＝禄印马（须生扶合龙，非盘上见禄印马即算）、城吏／皇诏／天诏／皇恩／太常官星／太岁贵人／官局。有气＋得位先记成；无气／落空但得位＋有填源／得助＝可成但降成色／主迟／过程层；无气无位无填才判不成。月将只是一神煞，月将乘青龙须月将本身不空不破不受克，不得用「月将不空」压空亡／大象凶。禄印马生扶只认四课三传中实际出现者＋年命／行年填源；太岁／月建／日德及其余盘外禄马不入甲线、不得压青龙或下调其结论，至多作旁参写入备注。乙·格线（轩盖／铸印／断轮等）只定格成／程序／成色，只管升迁格这一支。两线关系：格不成只否决格线自身，不得否决青龙主象、不得压其把握度、不得据此判升迁不成，青龙旺也不掩盖格不成。青龙主象成立后，官星禄马入不入传／旺不旺／空不空／闭口／坐墓／格成不成／末传空一律只降「升哪一级／多快／到不到任／有无周折」，不改「能升」方向（差遣论禄马、封荫论皇诏六合、上疏／参劾／去留／满任／善后各归本象）。官门判前两行强制：主象行＝有气(旺相不空／填源)｜得位(临干发用末传行年本命)｜得助(禄印马生扶／城吏皇诏等)｜月将是否不空不破；空行＝所空何位(财/墓/官鬼/破碎)｜是否真破碎｜出空何月/日、谁冲谁填。\n10. ★硬约束·禄不作兄弟、非劫财、不主竞争；盘外禄马分层（对应 SKILL 附条）：日禄只读俸禄、待遇、名分、职业本身，不得把禄当兄弟爻／比肩／劫财，竞争只看兄弟／比劫，不得写「他人之禄＝竞争者」「禄为兄弟来夺财」；「禄空／禄受克／禄被夺」只主待遇虚、名分未落、位置不稳或本人条件受损，不读成被兄弟劫财／被同行竞争顶替。日禄乘白虎须分门读、不得一律作「惊危之禄」或与「催官」画等号：催官使者＝日鬼乘白虎加临日干或年命（空亡则虚信／改差），驿马乘官星、贵人发用或马带官星临干亦主催官；日禄乘白虎在讼门＝惊危之禄（惊恐不宁／禄位名分恐失／饭碗不稳，过程风险层、非硬否，须并看救解与官鬼刑伐），在官门／工作变化＝干禄传出＋白虎催官→工作变化、禄虎空亦主工作变化，在财门／通用＝危禄宜弃；虎鬼不皆催官（须看闭口、空亡、救解与落处）；禁写「禄乘白虎＝兄弟白虎／他人夺禄／劫财」或「禄乘白虎故必催官／必败诉／必丢官」。禄印马作\"生扶\"证据认四课三传中实际出现者；年命／行年见禄印马可作填源翻案；太岁、月建、日德及其余盘外禄马\"不入传／落空／受克\"不得作为否决或下调青龙主象的理由，最多作旁参写入备注，不进主象判断。帘幕贵人只按日干贵位起，丑未仅甲戊庚日成立，不许见丑未就当帘幕、不许单凭帘幕临干断落选。\n11. ★硬约束·看盘必检位次（每课逐位写过、写进判词，漏一处＝没看盘不许出断语；对应 SKILL 总原则1）：①发用（初传）、②干上、③时（占时地支本身，非时上神／太阳）三处必看、已做实即已成判断主快、末传与盘外不得压反转；④年命（本命／行年）入四课三传（落干上／支上／四课／三传任一位）必看、逐位写出落点与命上神；⑤年命上的类神、救神（子孙／天医／生气／德神／贵人）必看、须点名其位与旺衰空实、不许漏、不许因\"盘外\"而跳过。年命最要紧、能反转局面、唯一能翻案——年命（本命／行年）不受\"末传与盘外神将不压已成判断\"之限（该铁律的\"盘外神将\"指行年／太岁／月建等，年命除外），命上见类神／救神旺相不空或年命入传克应即可翻案、须有据、不许空口拿\"年命\"二字翻案；官门青龙主象仍按官门专章独立成立，年命作翻案须并断、不单独压青龙。\n12. ★凡课必读·凡占总诀通用断法（《壬窍》，读法层不改成败）：①阴神为事之主——阳神为现阴神为藏，吉凶系于阴神，类在地盘即阴神、天盘即阳神，必看类神阴阳神生克；②重年命不重类神——凶神欲年命制之、吉神欲年命生合之，年命有路则应、临身虽无路亦应；③因类为言——所占何事看何类，非其事类勿言，类到则神煞应之、神煞随类而变；④月建引出——藏现俱无全无根柢须月建引出反凶为吉；⑤八占八门——正时先锋／时上值事／日上外事／辰上内事／初发端／中移易／末归计／年命变体；⑥喜惧空亡——凶神喜空吉神惧空、游行空尚存二三落底空全无；⑦课体吉凶随门转——最吉之课占病则凶；⑧四位占取用爻——三阴一阳以阳为用、三阳一阴以阴为用、二阴二阳以将为用；⑨旺衰第一枢机——旺从四时／相生／随日辰／从多，用神为衰旺之本；⑩丁主变动马主迁动。限句：本节只定认象读法与应期，不新增吉凶、不推翻案卷成败；官门青龙唯一开关、幕贵口径、年命唯一翻案按案卷／已定铁律。`;
   function ourSystem(level, doc) {
     var rules = doc || '';
     var oracle = window.PROMPT_ORACLE ? ('\n\n' + window.PROMPT_ORACLE) : '';
@@ -1843,7 +1816,7 @@
   }
 
   function runAiDuan() {
-    if (!state.pan || !state.report) { toast('请先起一局'); return; }
+    if (!state.pan) { toast('请先起一局'); return; }
     if (state.ai.busy) return;
     if (!aiReadyOrPrompt()) return;
     if (state.ai.log.length) {
@@ -1954,7 +1927,7 @@
   }
 
   function askAiFollow() {
-    if (!state.pan || !state.report) { toast('请先起一局'); return; }
+    if (!state.pan) { toast('请先起一局'); return; }
     if (state.ai.busy) return;
     if (state.ai.sig !== currentSig() || !state.ai.msgs.length) { toast('请先完成首轮 AI 断课'); return; }
     var qEl = $('#ai-q');
@@ -2013,7 +1986,7 @@
   }
 
   function runAiShao() {
-    if (!state.pan || !state.report) { toast('请先起一局'); return; }
+    if (!state.pan) { toast('请先起一局'); return; }
     if (state.ai.busy || state.ai.shaoBusy) return;
     if (state.ai.sig !== currentSig() || !state.ai.log.length) { toast('请先完成首轮 AI 断课'); return; }
     if (!aiReadyOrPrompt()) return;
@@ -2039,23 +2012,17 @@
 
   /* ================= 分享断语 ================= */
   function buildDuanText() {
-    if (!state.pan || !state.report) return '';
-    var p = state.pan, r = state.report;
-    var t = XSA.panToText(p) + '\n\n【离线象解】' + r.verdict.label + '\n' + r.summary + '\n';
-    (r.sections || []).forEach(function (s) {
-      t += '\n## ' + s.title + '\n' + (s.lines || []).map(function (l) {
-        return l.label + '：' + l.text;
-      }).join('\n') + '\n';
-    });
+    if (!state.pan) return '';
+    var t = XSA.panToText(state.pan);
     if (state.ai.sig === currentSig() && state.ai.log.length) {
-      t += '\n## AI 深度解读\n';
+      t += '\n\n## AI 深度解读\n';
       state.ai.log.forEach(function (m) {
         if (m.role === 'user') t += '\n【追问】' + m.text + '\n';
         else t += '\n' + m.text + '\n';
       });
       if (state.ai.shao) t += '\n## 邵案断语\n' + state.ai.shao + '\n';
     }
-    t += '\n' + (r.disclaimer || '传统象义仅供文化参考。');
+    t += '\n传统象义仅供文化参考，不构成医疗、法律、投资、婚恋等现实决策建议。';
     return t;
   }
 
@@ -2637,7 +2604,6 @@
     try {
       state.pan = s.pan;
       state.cat = s.cat || s.pan.category || '通用';
-      state.report = XSA.analyze(state.pan, state.cat);
     } catch (e) { toast('无法打开此案例'); return; }
     state.review = null;
     resetAI();
@@ -2734,7 +2700,6 @@
     try {
       state.pan = h.pan;
       state.cat = h.cat || h.pan.category || '通用';
-      state.report = XSA.analyze(state.pan, state.cat);
     } catch (e) { toast('无法打开此记录'); return; }
     state.review = null;
     resetAI();
@@ -2780,6 +2745,7 @@
       buildCaseIndex();
       var count = $('#case-count');
       if (count) count.textContent = String(window.CASES.length);
+      renderCaseFilters();
       renderCaseList();
     }).catch(function (err) {
       if (loading) loading.classList.add('hidden');
@@ -2790,7 +2756,7 @@
 
   function renderCaseFilters() {
     var srcBox = $('#case-src'), catBox = $('#case-cat');
-    var srcs = ['全部', '神言易', '汇选', '冯案', '现壬', '镜雪', '观变'];
+    var srcs = ['全部', '神言易', '冯案', '现壬', '镜雪', '观变'];
     if (srcBox) {
       srcBox.innerHTML = srcs.map(function (s) {
         return '<button type="button" class="filter-chip' + (state.caseSrc === s ? ' active' : '') +
@@ -2803,6 +2769,14 @@
       html += CASE_CAT_KEYS.map(function (k) {
         return '<button type="button" class="filter-chip' + (state.caseCat === k ? ' active' : '') +
           '" data-cat="' + esc(k) + '">' + esc(CASE_CAT_LABEL[k] || k) + '</button>';
+      }).join('');
+      var extra = [];
+      (window.CASES || []).forEach(function (c) {
+        if (c.cat && CASE_CAT_KEYS.indexOf(c.cat) < 0 && extra.indexOf(c.cat) < 0) extra.push(c.cat);
+      });
+      html += extra.map(function (k) {
+        return '<button type="button" class="filter-chip' + (state.caseCat === k ? ' active' : '') +
+          '" data-cat="' + esc(k) + '">' + esc(k) + '</button>';
       }).join('');
       catBox.innerHTML = html;
     }
@@ -2924,7 +2898,6 @@
       var pan = info.pan;
       state.pan = pan;
       state.cat = info.cat;
-      state.report = XSA.analyze(pan, state.cat);
       state.review = {
         id: c.id,
         q: c.q || '',
@@ -3121,6 +3094,181 @@
   }
 
   /* ================= 初始化与事件 ================= */
+  /* ================= 知识资料库与断课注入 ================= */
+  function kbPan(p) {
+    if (!p) return p;
+    return Object.assign({}, p, { sike: p.sikeCells || p.sike || [] });
+  }
+  function kbHitNames(p) {
+    try { if (XST && typeof XST.hitNames === 'function') return XST.hitNames(p) || []; } catch (e) {}
+    return [];
+  }
+  function kbContextFor(pan, cat) {
+    if (!window.KB || !pan) return '';
+    var picked = Array.isArray(settings.kbOpts) ? settings.kbOpts : DEFAULT_KB_OPTS;
+    if (!picked.length) return '';
+    var allow = {};
+    picked.forEach(function (k) { allow[k] = true; });
+    var srcs = [];
+    try { srcs = window.KB.makeSources(kbPan(pan), { gate: cat || state.cat, hits: kbHitNames(pan) }) || []; }
+    catch (e) { return ''; }
+    var out = [];
+    srcs.forEach(function (s) {
+      var key = s.key === 'flzcase' ? 'same' : s.key;
+      if (allow[key]) out.push('【' + s.title + '】\n' + (s.text || ''));
+    });
+    if (allow.same && window.CASES && window.CASES.length) {
+      var day = pan.day || '', god = pan.sikeCells && pan.sikeCells[0] ? pan.sikeCells[0].zhi : '';
+      var same = window.CASES.filter(function (c) { return c.day === day && c.jiang === god; }).slice(0, 8);
+      if (same.length) out.push('【同盘库存古案（' + same.length + ' 例）】\n' + same.map(function (c) {
+        return '· ' + (c.q || '（无题）') + '｜' + String(c.text || '').slice(0, 200);
+      }).join('\n'));
+    }
+    var budget = Number(settings.kbBudget) || 150000;
+    var text = out.join('\n\n');
+    if (text.length > budget) text = text.slice(0, budget) + '\n…（已按注入字数上限截断）';
+    return text ? '【本地知识资料·参校参考（与判据库冲突时以判据库与铁律为准）】\n' + text : '';
+  }
+  function renderKbOpts() {
+    var box = $('#kb-opts');
+    if (!box) return;
+    box.innerHTML = KB_SOURCES.map(function (s) {
+      var on = settings.kbOpts.indexOf(s.key) >= 0;
+      return '<button type="button" class="filter-chip' + (on ? ' active' : '') + '" data-kbopt="' + esc(s.key) + '">' + esc(s.label) + '</button>';
+    }).join('');
+    var b = $('#kb-budget');
+    if (b) b.value = String(settings.kbBudget || 150000);
+    var stat = $('#kb-inject-stat');
+    if (stat) {
+      var n = 0;
+      try { if (window.KB && state.pan) n = window.KB.makeSources(kbPan(state.pan), { gate: state.cat, hits: kbHitNames(state.pan) }).length; } catch (e) {}
+      stat.textContent = '已选 ' + settings.kbOpts.length + ' / ' + KB_SOURCES.length + ' 类；' +
+        (state.pan ? ('本课命中 ' + n + ' 类资料，注入上限 ' + settings.kbBudget + ' 字') : '起课后按日柱＋干上神检索，上限 ' + settings.kbBudget + ' 字');
+    }
+  }
+  function kbIndexTiles() {
+    if (!window.KB) return [];
+    try { return window.KB.indexList() || []; } catch (e) { return []; }
+  }
+  function kbEntriesFor(cat, kw) {
+    if (cat === '我的案例') {
+      var mine = myCases();
+      var k = String(kw || '').trim().toLowerCase();
+      return mine.filter(function (c) {
+        return !k || JSON.stringify(c).toLowerCase().indexOf(k) >= 0;
+      }).map(function (c) {
+        return { cat: '我的案例', title: c.title || '我的案例', text: c.analysis || c.text || '', preview: String(c.analysis || c.text || '').slice(0, 80), _my: c };
+      });
+    }
+    if (!window.KB) return [];
+    try { return window.KB.search(cat, kw) || []; } catch (e) { return []; }
+  }
+  function renderKbIndex() {
+    var box = $('#kb-hot');
+    if (!box) return;
+    var tiles = kbIndexTiles();
+    box.innerHTML = tiles.map(function (t) {
+      return '<button type="button" class="filter-chip' + (state.kbCat === t.cat ? ' active' : '') +
+        '" data-kbcat="' + esc(t.cat) + '" title="' + esc(t.desc || '') + '">' + esc(t.name) + (t.n ? '（' + t.n + '）' : '') + '</button>';
+    }).join('');
+  }
+  function renderKbList() {
+    var list = $('#kb-list'), more = $('#kb-more');
+    if (!list) return;
+    var arr = state.kbEntries;
+    var slice = arr.slice(0, state.kbLimit);
+    list.innerHTML = slice.length ? slice.map(function (r, i) {
+      return '<button type="button" class="case-item" data-kb-idx="' + i + '">' +
+        '<div class="case-head"><span class="badge cat">' + esc(r.cat || '知识') + '</span>' +
+        '<span class="case-day">' + esc(String(r.text || '').length) + ' 字</span></div>' +
+        '<div class="case-q">' + esc(r.title || '（无题）') + '</div>' +
+        '<div class="case-preview">' + esc(String(r.preview || String(r.text || '').replace(/\s+/g, ' ')).slice(0, 90)) + '</div>' +
+        '</button>';
+    }).join('') : '<div class="modal-empty">没有匹配的资料，换个关键词或分类试试。</div>';
+    if (more) {
+      if (arr.length > state.kbLimit) {
+        more.classList.remove('hidden');
+        more.textContent = '加载更多（余 ' + (arr.length - state.kbLimit) + ' 条）';
+      } else more.classList.add('hidden');
+    }
+  }
+  function openKbEntry(r) {
+    if (!r) return;
+    var txt = String(r.text || '');
+    if (txt.length > 30000) txt = txt.slice(0, 30000) + '\n…（条目过长，已显示前 30000 字）';
+    var rel = [];
+    try { if (window.KB && !r._my) rel = window.KB.relatedTerms(r) || []; } catch (e) {}
+    var html = '<div style="white-space:pre-wrap;line-height:1.7;font-size:13px">' + esc(txt) + '</div>';
+    if (rel.length) {
+      html += '<p class="muted small" style="margin-top:12px">关联词条：' + esc(rel.slice(0, 12).join('、')) + '</p>';
+    }
+    openModal(html, { title: r.title || '知识条目', sub: (r.cat || '知识资料') + ' · ' + String(r.text || '').length + ' 字' });
+  }
+  function renderLearnQuick() {
+    var box = $('#learn-quick');
+    if (!box) return;
+    var qs = ['伏吟课怎么断？', '天乙贵人怎么取？', '财门求财看什么？', '闭口与旬尾怎么区分？'];
+    box.innerHTML = qs.map(function (q) {
+      return '<button type="button" class="filter-chip" data-learn-q="' + esc(q) + '">' + esc(q) + '</button>';
+    }).join('');
+  }
+  function renderKbScreen() {
+    var st = $('#kb-stat'), cnt = $('#kb-count');
+    if (st) st.textContent = window.KB ? window.KB.stats() : '知识库脚本未加载，请重装本版。';
+    if (cnt) cnt.textContent = window.KB ? String(kbIndexTiles().length) + ' 类' : '';
+    var sel = $('#kb-cat');
+    if (sel) sel.value = state.kbCat;
+    renderKbIndex();
+    state.kbEntries = kbEntriesFor(state.kbCat, state.kbQ);
+    state.kbLimit = 30;
+    renderKbList();
+    renderLearnChat();
+  }
+  function renderLearnChat() {
+    var box = $('#learn-chat');
+    if (!box) return;
+    if (!state.learnMsgs.length) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = state.learnMsgs.map(function (m) {
+      return '<div class="ai-msg ' + (m.who === 'user' ? 'user' : 'assistant') + '">' +
+        '<div class="ai-msg-body" style="white-space:pre-wrap">' + esc(m.text) + '</div></div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+  function learnAsk(q) {
+    q = String(q || '').trim();
+    if (!q) return;
+    if (!window.KB) { toast('知识库未加载，请重装本版'); return; }
+    if (!aiReadyOrPrompt()) return;
+    state.learnMsgs.push({ who: 'user', text: q });
+    state.learnMsgs.push({ who: 'assistant', text: '正在检索本地知识资料与库存案例并请教 AI…' });
+    renderLearnChat();
+    var hits = [];
+    try { hits = window.KB.retrieve(q, 8) || []; } catch (e) { hits = []; }
+    var cases = [];
+    try { cases = window.KB.relatedCases(q, 4) || []; } catch (e) { cases = []; }
+    var ctx = hits.map(function (r, i) {
+      return (i + 1) + '. [' + (r.cat || '知识') + '] ' + (r.title || '') + '\n' + String(r.text || '').slice(0, 1800);
+    }).join('\n\n');
+    if (cases.length) ctx += '\n\n【相关库存案例】\n' + cases.map(function (c) {
+      return '· ' + (c.q || '') + '（' + (c.day || '') + '日）：' + String(c.text || '').slice(0, 400);
+    }).join('\n');
+    var sys = '你是「六壬天枢」的传统文化学习助手。只依据下面检索到的本地知识资料与库存案例讲解，逐条注明出处；不得脱离资料发挥，不下现实决策建议；知识资料与判据库冲突时以判据库与铁律为准；答案仅供学习参考。';
+    var user = '问题：' + q + '\n\n【本地知识资料与案例】\n' + (ctx || '（未检索到直接命中条目，请如实说明只作常识性讲解，不引具体出处）');
+    if (user.length > 60000) user = user.slice(0, 60000) + '\n…（检索资料已截断）';
+    requestAI(sys, [{ role: 'user', content: user }], { temperature: 0.2, think: false }, function (ok, text) {
+      state.learnMsgs.pop();
+      state.learnMsgs.push({ who: 'assistant', text: ok && text && text.trim() ? text.trim() : ('AI 问答失败：' + (text || '返回为空')) });
+      renderLearnChat();
+      var msg = $('#learn-msg');
+      if (msg) msg.textContent = '本次引用 ' + hits.length + ' 条资料、' + cases.length + ' 例库存案例';
+    });
+  }
+
   function bindEvents() {
     on('#tabbar', 'click', function (e) {
       var b = e.target.closest('button[data-tab]');
@@ -3258,11 +3406,11 @@
       if (e.key === 'Enter') { e.preventDefault(); askAiFollow(); }
     });
     on('#btn-share-duan', 'click', function () {
-      if (!state.report) return;
+      if (!state.pan) return;
       shareText('六壬断课 · ' + state.pan.day + '日', buildDuanText());
     });
     on('#btn-copy-duan', 'click', function () {
-      if (!state.report) return;
+      if (!state.pan) return;
       copyText(buildDuanText());
     });
 
@@ -3329,6 +3477,91 @@
     });
     on('#btn-ai-test', 'click', testAI);
     on('#btn-save-defaults', 'click', saveDefaults);
+
+    on('#kb-opts', 'click', function (e) {
+      var b = e.target.closest('button[data-kbopt]');
+      if (!b) return;
+      var key = b.getAttribute('data-kbopt');
+      var i = settings.kbOpts.indexOf(key);
+      if (i >= 0) settings.kbOpts.splice(i, 1);
+      else settings.kbOpts.push(key);
+      prefSet('qs_settings', settings);
+      renderKbOpts();
+    });
+    on('#kb-budget', 'change', function () {
+      settings.kbBudget = Number($('#kb-budget').value) || 150000;
+      prefSet('qs_settings', settings);
+      renderKbOpts();
+      toast('资料库注入上限已保存');
+    });
+    function doKbSearch() {
+      state.kbQ = ($('#kb-q') ? $('#kb-q').value.trim() : '');
+      state.kbEntries = kbEntriesFor(state.kbCat, state.kbQ);
+      state.kbLimit = 30;
+      renderKbList();
+    }
+    on('#kb-go', 'click', doKbSearch);
+    on('#kb-q', 'keydown', function (e) { if (e.key === 'Enter') doKbSearch(); });
+    on('#kb-clear', 'click', function () {
+      if ($('#kb-q')) $('#kb-q').value = '';
+      state.kbQ = '';
+      state.kbCat = '全部';
+      doKbSearch();
+      renderKbIndex();
+    });
+    on('#kb-cat', 'change', function () {
+      state.kbCat = $('#kb-cat').value;
+      doKbSearch();
+      renderKbIndex();
+    });
+    on('#kb-hot', 'click', function (e) {
+      var b = e.target.closest('button[data-kbcat]');
+      if (!b) return;
+      state.kbCat = b.getAttribute('data-kbcat');
+      doKbSearch();
+      renderKbIndex();
+    });
+    on('#kb-list', 'click', function (e) {
+      var b = e.target.closest('button[data-kb-idx]');
+      if (!b) return;
+      var r = state.kbEntries[Number(b.getAttribute('data-kb-idx'))];
+      if (r) openKbEntry(r);
+    });
+    on('#kb-more', 'click', function () { state.kbLimit += 30; renderKbList(); });
+    on('#kb-pan-hit', 'click', function () {
+      if (!state.pan) { toast('请先起一局'); return; }
+      var srcs = [];
+      try { srcs = window.KB.makeSources(kbPan(state.pan), { gate: state.cat, hits: kbHitNames(state.pan) }) || []; } catch (err) {}
+      state.kbCat = '全部';
+      state.kbQ = '';
+      if ($('#kb-q')) $('#kb-q').value = '';
+      state.kbEntries = srcs.map(function (s) {
+        return { cat: s.key === 'flzcase' ? '同课古例' : '本课命中', title: s.title, text: s.text, preview: String(s.text || '').replace(/\s+/g, ' ').slice(0, 90) };
+      });
+      state.kbLimit = 30;
+      renderKbList();
+      renderKbIndex();
+    });
+    function doLearnSend() {
+      var el = $('#learn-input');
+      if (!el) return;
+      var q = el.value.trim();
+      if (!q) return;
+      el.value = '';
+      learnAsk(q);
+    }
+    on('#learn-send', 'click', doLearnSend);
+    on('#learn-input', 'keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doLearnSend(); } });
+    on('#learn-quick', 'click', function (e) {
+      var b = e.target.closest('button[data-learn-q]');
+      if (b) learnAsk(b.getAttribute('data-learn-q'));
+    });
+    on('#learn-clear', 'click', function () {
+      state.learnMsgs = [];
+      renderLearnChat();
+      var msg = $('#learn-msg');
+      if (msg) msg.textContent = '';
+    });
 
     on('#mine-q', 'input', function () {
       state.mineQ = $('#mine-q').value.trim();
@@ -3486,6 +3719,9 @@
     setTimeMode('now');
     renderCastPreview();
     renderMine();
+    renderKbOpts();
+    renderLearnQuick();
+    renderKbIndex();
 
     try {
       if (Native && typeof Native.appVersion === 'function') {

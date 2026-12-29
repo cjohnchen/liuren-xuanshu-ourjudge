@@ -16,7 +16,7 @@
       <div class="seal" aria-hidden="true"><span>壬</span></div>
       <div class="brand-text">
         <h1>六壬天枢</h1>
-        <p>离线排盘 · 象解 · 古案</p>
+        <p>离线排盘 · 知识库 · 古案</p>
       </div>
     </div>
     <button class="icon-btn" id="btn-settings" aria-label="设置">设</button>
@@ -204,7 +204,7 @@
       <div class="screen-head">
         <div>
           <p class="eyebrow">断课</p>
-          <h2>离线象解</h2>
+          <h2>AI 断课</h2>
         </div>
         <button type="button" class="ghost small hidden" id="btn-resect">换门类</button>
       </div>
@@ -212,21 +212,17 @@
       <div id="duan-empty" class="empty">
         <div class="empty-seal">断</div>
         <h3>先起一局</h3>
-        <p>盘面生成后，会按课体、四课三传、天将与神煞给出结构化象解。</p>
+        <p>盘面生成后，可按本课触发判据与知识资料请求 AI 断课，并围绕此盘连续追问。</p>
         <button type="button" class="primary" data-goto="cast">去起课</button>
       </div>
 
       <div id="duan-body" class="hidden">
         <div class="cat-scroll" id="duan-cat"></div>
-        <div class="card verdict-card" id="verdict-card"></div>
-        <div class="card summary-card" id="duan-summary"></div>
-        <div id="duan-sections"></div>
-
         <div class="card ai-card">
           <div class="ai-head">
             <div>
               <h3>AI 深度解读 <span class="ai-tag">可选</span></h3>
-              <p class="muted small">基于当前盘与离线象解，可围绕此盘连续追问。接口与判据在「我的」设置。</p>
+              <p class="muted small">基于当前盘、本课触发判据与可选知识资料，可围绕此盘连续追问。接口与判据在「我的」设置。</p>
             </div>
             <button type="button" class="primary small" id="btn-ai">AI 断课</button>
           </div>
@@ -261,7 +257,7 @@
       <div class="screen-head">
         <div>
           <p class="eyebrow">古案</p>
-          <h2>案例库 <span class="head-count" id="case-count">2524</span></h2>
+          <h2>案例库 <span class="head-count" id="case-count">2557</span></h2>
         </div>
         <button type="button" class="ghost small" id="btn-samepan2">同盘匹配</button>
       </div>
@@ -276,7 +272,69 @@
       <div id="case-loading" class="loading hidden">正在展开案卷…</div>
       <div class="case-list" id="case-list"></div>
       <button type="button" class="ghost wide hidden" id="case-more">加载更多</button>
-      <p class="muted small source-note">神言易 601 · 汇选 821 · 冯案 147 · 现壬 485 · 镜雪 422 · 观变失物古案 48，共 2524 案；原文案卷仅作学习研究。</p>
+      <p class="muted small source-note">神言易 601 · 冯案 147 · 现壬 485 · 镜雪 422 · 观变 902，共 2557 案；原文案卷仅作学习研究。</p>
+    </section>
+
+    <!-- ================= 知识库 ================= -->
+    <section id="screen-kb" class="screen">
+      <div class="screen-head">
+        <div>
+          <p class="eyebrow">知识库</p>
+          <h2>观变六壬资料库 <span class="head-count" id="kb-count"></span></h2>
+        </div>
+        <button type="button" class="ghost small" id="kb-pan-hit">本课命中</button>
+      </div>
+
+      <div class="card">
+        <div class="search-row">
+          <input type="search" id="kb-q" placeholder="搜关键词：伏吟、天乙、求财、闭口…" autocomplete="off">
+          <button type="button" class="ghost small" id="kb-clear">清</button>
+          <button type="button" class="primary small" id="kb-go">搜</button>
+        </div>
+        <label class="field"><span>分类索引</span>
+          <select id="kb-cat">
+            <option value="全部">全部资料（完整索引）</option>
+            <option value="判据库">判据库（全量分节）</option>
+            <option value="课格">课格（300 条）</option>
+            <option value="课经">课经（66 篇）</option>
+            <option value="课例毕法">课例毕法（101 句）</option>
+            <option value="课体象义">课体象义（2370 条）</option>
+            <option value="集应钤">集应钤（720 课）</option>
+            <option value="理气">理气（720 局）</option>
+            <option value="直指">直指（720 篇）</option>
+            <option value="分类占验">分类占验（134 条）</option>
+            <option value="占验古例">占验古例目录（801 条）</option>
+            <option value="取象">取象（34 条）</option>
+            <option value="六亲">六亲（5 类）</option>
+            <option value="长生十二宫">长生十二宫（12 宫）</option>
+            <option value="天将乘临">天将乘临（144 条）</option>
+            <option value="神煞词典">神煞词典（170 条）</option>
+            <option value="古籍">古籍（6 部）</option>
+            <option value="库存案例">库存案例（2557 案）</option>
+            <option value="我的案例">我的案例（本机）</option>
+          </select>
+        </label>
+        <div class="filter-chips" id="kb-hot"></div>
+        <p class="muted small" id="kb-stat">加载中…</p>
+        <div id="kb-list" class="stack-list"></div>
+        <button type="button" class="ghost wide hidden" id="kb-more">加载更多</button>
+      </div>
+
+      <div class="card" id="kb-learn-card">
+        <h3 class="sec-title">AI 学问 <span>用知识库与库存案例学习</span></h3>
+        <p class="muted small">先在本机知识库检索相关条目与库存案例，再交给 AI 讲解对照；无需起课。答案仅供学习参考，判课以判据库与铁律为准。</p>
+        <div class="filter-chips" id="learn-quick"></div>
+        <div id="learn-chat" class="ai-output hidden"></div>
+        <div class="search-row" style="margin-top:8px">
+          <input type="text" id="learn-input" placeholder="问知识库：如 伏吟课怎么断？天乙贵人怎么取？财门求财看什么？" autocomplete="off">
+          <button type="button" class="primary small" id="learn-send">问</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="ghost small" id="learn-clear">清空学问对话</button>
+          <span class="muted small" id="learn-msg"></span>
+        </div>
+      </div>
+      <p class="disclaimer">知识资料与库存案例离线可检索；AI 学问仅在主动提问时发送至你配置的接口，答案仅供传统文化学习研究。</p>
     </section>
 
     <!-- ================= 我的 ================= -->
@@ -342,7 +400,7 @@
           <div><strong>邵案断语</strong><p class="muted small">AI 断课后自动依既有断课生成邵案体简断；关闭则只做 AI 断课，事后仍可手动生成</p></div>
           <label class="switch"><input type="checkbox" id="ai-shao-auto"><span></span></label>
         </div>
-        <p class="muted small" id="ai-level-hint">标准判据约 21 万字符（SKILL v3.34 ＋ 47 象典 v2.11 ＋ 46 理气归象 v1.5 全文）；全量约 75 万字符，需 1M 上下文模型（如 deepseek-flash／deepseek-v4-pro）。</p>
+        <p class="muted small" id="ai-level-hint">标准判据约 21 万字符（SKILL v3.35 ＋ 47 象典 v2.11 ＋ 46 理气归象 v1.5 全文）；全量约 75 万字符，需 1M 上下文模型（如 deepseek-flash／deepseek-v4-pro）。</p>
         <div class="btn-row">
           <button type="button" class="primary small" id="btn-ai-save">保存设置</button>
           <button type="button" class="ghost small" id="btn-ai-test">测试连接</button>
@@ -350,6 +408,22 @@
         </div>
         <p class="muted small">仅支持 https。示例：DeepSeek 用 <code>https://api.deepseek.com/chat/completions</code> 与 <code>deepseek-flash</code>（1M 上下文；深度推理可填 <code>deepseek-v4-pro</code>）；其他兼容服务可自行填写地址与模型名。</p>
         <p class="muted small">AI 断课前会先问 1–3 个关键背景确认，可直接跳过；断后可继续追问，案例可记录应验反馈、判据版本与所用取法。</p>
+      </div>
+
+      <div class="card" id="kb-inject-card">
+        <h3 class="sec-title">资料库注入 <span>断课时随盘附给 AI，参校参考</span></h3>
+        <p class="muted small">按当前盘「日柱＋干上神」及四课三传本地检索；与判据库冲突时以判据库与铁律为准；超出字数上限自动截断并注明。</p>
+        <div class="filter-chips" id="kb-opts"></div>
+        <label class="field"><span>注入字数上限</span>
+          <select id="kb-budget">
+            <option value="8000">8,000 字</option>
+            <option value="16000">16,000 字</option>
+            <option value="24000">24,000 字</option>
+            <option value="48000">48,000 字</option>
+            <option value="150000">150,000 字（上限）</option>
+          </select>
+        </label>
+        <p class="muted small" id="kb-inject-stat"></p>
       </div>
 
       <div class="card" id="prompt-card">
@@ -361,7 +435,7 @@
             <button type="button" class="link-btn small" id="btn-reset-prompts">恢复内置</button>
           </div>
         </div>
-        <p class="muted small" id="prompt-status">当前使用内置判据库 2.2.9（随安装包更新）。可导出 JSON 备份；导入自定义判据后，AI 断课优先使用自定义判据。</p>
+        <p class="muted small" id="prompt-status">当前使用内置判据库 2.2.10（随安装包更新）。可导出 JSON 备份；导入自定义判据后，AI 断课优先使用自定义判据。</p>
       </div>
 
       <div class="card">
@@ -386,10 +460,11 @@
 
       <div class="card about-card">
         <h3 class="sec-title">关于六壬天枢</h3>
-        <p>六壬天枢 <span id="app-version">v2.2.9</span>。离线排盘内核覆盖月将加时、九宗门三传、天将、旬空、遁干、五行长生、神煞、年命与旺衰；断课为规则化象解，可另行接入 AI 深读：支持判据 core/full、思考模式、断前 1–3 个背景确认（可跳过）与多轮追问；案例可存标题、备注、AI 断语与应验反馈，并记录判据版本与所用取法。盘面与导出文本均标注流派取法。</p>
-        <p class="muted small">入手八行＝AI 断课输出第一段（形→落事→人位→类核验→字象→象→断→办法），写在六项硬检之前；判据库 v3.34：SKILL 入手层已前移字象逐字落位，47 象典 v2.11（§一 速查／§三 坐标与案例归纳／§九 拟象补遗 546 条，§9.0 门内索引）随 SKILL 之后入标准档＋袖里乾坤·起手五步补漏 17 项（干支代象表／空亡两层／四课位义／类神九件／类聚群分／趋避三法）；标准档另含 46 理气归象全文，八行首段过机检；闭口按日旬取旬尾（非固定戌亥）；贵人临辰戌分临身／入宅／入狱。</p>
+        <p>六壬天枢 <span id="app-version">v2.2.10</span>。离线排盘内核覆盖月将加时、九宗门三传、天将、旬空、遁干、五行长生、神煞、年命与旺衰；断课由 AI 依据盘面、判据库与可选知识资料完成（并附本课触发判据与本门必答作参校）：支持判据 core/full、思考模式、断前 1–3 个背景确认（可跳过）与多轮追问；案例可存标题、备注、AI 断语与应验反馈，并记录判据版本与所用取法。盘面与导出文本均标注流派取法。</p>
+        <p class="muted small">入手八行＝AI 断课输出第一段（形→落事→人位→类核验→字象→象→断→办法），写在六项硬检之前；判据库 v3.35：SKILL 入手层已前移字象逐字落位、禄乘白虎与白虎催官分门读法（日鬼乘虎临干命＝催官使者，日禄乘虎分讼门惊危之禄／官门工作变化／财门危禄，虎鬼不皆催官），47 象典 v2.11（§一 速查／§三 坐标与案例归纳／§九 拟象补遗 546 条，§9.0 门内索引）随 SKILL 之后入标准档＋袖里乾坤·起手五步补漏 17 项（干支代象表／空亡两层／四课位义／类神九件／类聚群分／趋避三法）；标准档另含 46 理气归象全文，八行首段过机检；闭口按日旬取旬尾（非固定戌亥）；贵人临辰戌分临身／入宅／入狱。</p>
         <p class="muted small">盘面每一宫可点看天将、六亲、五行长生、旺衰、神煞与课传；三传竖排；古案复盘后可回看原断文字。</p>
-        <p class="muted small">案例库收录神言易 601、汇选 821、冯案 147、现壬 485、镜雪 422、观变失物古案 48，共 2524 案，来自随应用提供的案卷数据，仅作传统文化学习研究。古法流派互有出入，本应用取常见取法，重要事体请以现实判断与专业人士意见为准。</p>
+        <p class="muted small">案例库收录神言易 601、冯案 147、现壬 485、镜雪 422、观变 902（邵彦和／张官德／陈公献／毕法案例等 19 目），共 2557 案，来自随应用提供的案卷数据，仅作传统文化学习研究。古法流派互有出入，本应用取常见取法，重要事体请以现实判断与专业人士意见为准。</p>
+        <p class="muted small">内置知识资料库：集应钤 720 课、理气 720 局、直指 720 篇、课经 66 篇、课例毕法 101 句、课体象义 2370 条、分类占验 134 条、占验古例 801 条、神煞词典 170 条、古籍 6 部（24 万字）等，支持离线全文检索、AI 学问与断课随盘注入；资料与判据库冲突时以判据库与铁律为准。</p>
         <p class="muted small">四课三传已用 1233 例有原案三传的课例回验：神言易 601 例中 593 例一致，冯案 147 例中 145 例一致，现壬 485 例中 477 例一致（差异为原案取法不同）。</p>
       </div>
 
@@ -402,6 +477,7 @@
     <button type="button" data-tab="pan"><span class="tab-ico">盘</span><span class="tab-label">盘面</span></button>
     <button type="button" data-tab="duan"><span class="tab-ico">断</span><span class="tab-label">断课</span></button>
     <button type="button" data-tab="cases"><span class="tab-ico">案</span><span class="tab-label">案例</span></button>
+    <button type="button" data-tab="kb"><span class="tab-ico">库</span><span class="tab-label">知识库</span></button>
     <button type="button" data-tab="mine"><span class="tab-ico">我</span><span class="tab-label">我的</span></button>
   </nav>
 </div>
@@ -415,6 +491,20 @@
 <script src="js/analyze.js"></script>
 <script src="js/triggers.js"></script>
 <script src="js/pattern-digest.js"></script>
+<script src="js/kb-jiyin.js"></script>
+<script src="js/kb-liqi.js"></script>
+<script src="js/kb-zhizhi.js"></script>
+<script src="js/kb-keti.js"></script>
+<script src="js/kb-kejing.js"></script>
+<script src="js/kb-kelibifa.js"></script>
+<script src="js/kb-xiangyi.js"></script>
+<script src="js/kb-liuqin.js"></script>
+<script src="js/kb-shierzhangsheng.js"></script>
+<script src="js/kb-tianjiangchenglin.js"></script>
+<script src="js/kb-flz.js"></script>
+<script src="js/kb-shensha.js"></script>
+<script src="js/kb-guji.js"></script>
+<script src="js/kb.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

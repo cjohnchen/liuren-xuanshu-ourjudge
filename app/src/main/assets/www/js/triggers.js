@@ -423,6 +423,39 @@
         '铁律65·病门⑦/㉔', 2, ['官讼', '疾病', '通用']);
     }
 
+    // 11⅞. 虎与禄/鬼分门：催官使者 vs 惊危之禄（2026-12-29 按 SKILL 附条）
+    var huNow = jiangCells(pan, ['白虎']);
+    if (huNow.length) {
+      var ganShangZhi = pan.sikeCells && pan.sikeCells[0] && pan.sikeCells[0].zhi;
+      var huGui = huNow.filter(function (x) { return XSA.relToDay(pan, x.c.zhi).lq === '官鬼'; });
+      var guiLinGanMing = huGui.filter(function (x) {
+        return x.c.zhi === ganShangZhi || x.c.zhi === pan.ming || x.c.zhi === pan.nian
+          || (pan.benming && pan.benming.shang && x.c.zhi === pan.benming.shang.zhi)
+          || (pan.xingnian && pan.xingnian.shang && x.c.zhi === pan.xingnian.shang.zhi);
+      });
+      if (guiLinGanMing.length) {
+        add('日鬼乘白虎临干/年命＝催官使者', cat === '官讼' ? '讼' : '官',
+          '官鬼乘白虎：' + briefFound(guiLinGanMing) + '（临干上或年命）',
+          '日鬼乘白虎加临日干或年命＝催官使者（34 白虎；空亡则为虚信或被改差），占官上任纵远缺必催速赴任；但虎鬼不皆催官（02 jx:396 鬼局闭口→内部处分退位；jx:380 虎鬼闭口→小改过关），须并看闭口、空亡、救解与落处，不可一律写催官。',
+          '34·白虎催官使者／02·虎鬼不皆催官', 1, ['功名', '前程', '考试', '官讼', '通用']);
+      }
+      if (lu) {
+        var huLu = huNow.filter(function (x) { return x.c.zhi === lu; });
+        if (huLu.length) {
+          var luGate = cat === '官讼' ? '讼' : (cat === '功名' || cat === '前程' || cat === '考试') ? '官' : '通用';
+          var luRead = cat === '官讼'
+            ? '讼门日禄乘白虎＝惊危之禄（惊恐不宁、禄位或名分恐失、饭碗不稳），过程风险层、非独立定成败硬判据；须并看救解与官鬼刑伐，不得单凭禄虎判败诉／丢官／受刑。'
+            : (cat === '功名' || cat === '前程' || cat === '考试')
+              ? '官门／工作变化：干禄传出＋白虎催官→工作变化（jx:214），禄虎空亦主工作变化（jx:426）；按问轴与落处读，不得把禄虎一律写成惊危之禄，也不得把「日禄乘白虎」直接等号「催官」（催官须日鬼／官星乘虎临干命或马带官星）。'
+              : '财门／通用：禄乘虎为危禄，宜勇猛弃之而后无害（34）；禄不作兄弟、不读他人夺禄／劫财／竞争；不可把禄乘白虎一律写作惊危之禄或催官。';
+          add('日禄乘白虎（分门读）', luGate,
+            '日禄' + lu + '乘白虎：' + briefFound(huLu),
+            luRead,
+            'SKILL·禄乘白虎与白虎催官分门读法／35·论禄元', 1, ['官讼', '功名', '前程', '考试', '财运', '通用']);
+        }
+      }
+    }
+
     // 12. 闭口压日干/发用
     var biFirst = first && (hasShaCell(pan, first, '闭口'));
     if (biFirst) {
