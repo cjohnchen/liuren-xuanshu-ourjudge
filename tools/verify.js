@@ -274,10 +274,10 @@ check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/p
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.8 关于版本', /v2\.2\.8/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.8';/.test(appSrc) && /内置判据库 2\.2\.8/.test(htmlSrc));
+check('2.2.9 关于版本', /v2\.2\.9/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.9';/.test(appSrc) && /内置判据库 2\.2\.9/.test(htmlSrc));
 check('v2.2.4 默认模型 deepseek-flash（deepseek-chat 已停用）', /aiModel: 'deepseek-flash'/.test(appSrc) && /placeholder="deepseek-flash" list="ai-model-list"/.test(htmlSrc) && /deepseek-v4-pro/.test(htmlSrc) && !/placeholder="deepseek-chat"/.test(htmlSrc));
-check('v2.2.8 关于页判据描述已更新（v3.34，47 v2.11 前置＋闭口／贵人三分）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.34：47 象典 v2\.11/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc));
+check('v2.2.9 关于页判据描述已更新（v3.34，SKILL 入手层字象前移＋闭口／贵人三分）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.34：SKILL 入手层已前移字象逐字落位，47 象典 v2\.11/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
@@ -429,10 +429,10 @@ const xrAll = window.CASES.filter((c) => c.src === '现壬');
 check('现壬案例 485 全收', xrAll.length === 485 && xrAll.every((c) => c.id && c.q && c.text && c.day && c.jiang && c.shi && c.jian && c.ch) && new Set(window.CASES.map((c) => c.id)).size === window.CASES.length, 'count=' + xrAll.length);
 const xr = verifyGroup('现壬', (c) => c.src === '现壬', { total: 485 });
 check('现壬回验 477/485', xr.ok === 477 && xr.bad === 3 && xr.shOk === 52 && xr.shDiff === 5, 'ok=' + xr.ok + ' bad=' + xr.bad + ' sh=' + xr.shOk + '/' + (xr.shOk + xr.shDiff));
-check('现壬来源筛选与徽章', appSrc.includes("'现壬': 'src-xr'") && appSrc.includes("'冯案', '现壬'") && htmlSrc.includes('现壬 485') && htmlSrc.includes('共 2866 案') && htmlSrc.includes('case-count">2866'));
+check('现壬来源筛选与徽章', appSrc.includes("'现壬': 'src-xr'") && appSrc.includes("'冯案', '现壬'") && htmlSrc.includes('现壬 485') && htmlSrc.includes('共 2524 案') && htmlSrc.includes('case-count">2524'));
 const jxAll = window.CASES.filter((c) => c.src === '镜雪');
 check('镜雪案例 422 全收', jxAll.length === 422 && jxAll.every((c) => c.id && c.q && c.text && c.day && c.jiang && c.shi && c.jian && c.ch) && new Set(window.CASES.map((c) => c.id)).size === window.CASES.length, 'count=' + jxAll.length);
-check('镜雪来源筛选与徽章', appSrc.includes("'镜雪': 'src-jx'") && appSrc.includes("'现壬', '镜雪'") && htmlSrc.includes('镜雪 422') && htmlSrc.includes('共 2866 案') && fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8').includes('.badge.src-jx'));
+check('镜雪来源筛选与徽章', appSrc.includes("'镜雪': 'src-jx'") && appSrc.includes("'现壬', '镜雪'") && htmlSrc.includes('镜雪 422') && htmlSrc.includes('共 2524 案') && fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8').includes('.badge.src-jx'));
 
 const cat14 = (typeof XSA !== 'undefined' && XSA.CATS ? XSA.CATS.map((c) => c.id) : []);
 check('案例分门＝最新十四门', cat14.length === 14 && window.CASES.every((c) => cat14.includes(c.cat)) && cat14.every((k) => window.CASES.some((c) => c.cat === k)), JSON.stringify([...new Set(window.CASES.map((c) => c.cat))]));
@@ -441,7 +441,7 @@ console.log('== 46 入标准档与八行硬检（v2.2.5）==');
 require(path.join(root, 'data/prompts.js'));
 check('标准档 CORE 含 46 全文（五步先行＋R2.9 等 R 条）', /# 46｜人随卦走/.test(window.PROMPT_CORE) && /R2\.9 年命＝变体门/.test(window.PROMPT_CORE) && /46 人随卦走·理气归象规则/.test(window.PROMPT_CORE));
 check('全量档 FULL 含 46 且不重复', (window.PROMPT_FULL.match(/R2\.9 年命＝变体门/g) || []).length === 1 && (window.PROMPT_CORE.match(/R2\.9 年命＝变体门/g) || []).length === 1);
-check('RUSHOU 含 46 优先级与机检说明', /【优先级】46 五步先行/.test(appSrc) && /【机检】本段逐项实值校验/.test(appSrc) && /未走完五步，不得调用门内第一否决/.test(appSrc));
+check('RUSHOU 含 46 优先级、SKILL 判词顺序与机检说明', /【优先级】按 46·R0\.1 五步认形/.test(appSrc) && /输出判词按 SKILL 判词顺序与 45 ⑪ 排布/.test(appSrc) && /【机检】本段逐项实值校验/.test(appSrc) && /未走完五步，不得调用门内第一否决/.test(appSrc));
 {
   const vm = require('vm');
   const rsStart = appSrc.indexOf('function parseRushou(');
@@ -514,9 +514,9 @@ console.log('== 贵人临辰戌三分（v2.2.7）==');
 }
 
 
-console.log('== v3.34 全量接入与象典前置（v2.2.8）==');
+console.log('== v3.34 全量接入与按 SKILL 顺序拼装（v2.2.9）==');
 {
-  check('47 象典 v2.11 前置至 CORE 最前', window.PROMPT_CORE.startsWith('# 47 象典·门类坐标＋案例归纳（v2.11') && window.PROMPT_CORE.indexOf('# 47 象典') < window.PROMPT_CORE.indexOf('# 判据总纲：SKILL') && !/v2\.7 合编/.test(window.PROMPT_CORE));
+  check('CORE 顺序按 SKILL：总纲→47 象典→46 规则（字象前移由 SKILL 入手层完成）', window.PROMPT_CORE.startsWith('# 判据总纲：SKILL（v3.34）') && window.PROMPT_CORE.indexOf('# 判据总纲：SKILL') < window.PROMPT_CORE.indexOf('# 附：47 象典') && window.PROMPT_CORE.indexOf('# 附：47 象典') < window.PROMPT_CORE.indexOf('# 附：46 人随卦走') && /# 附：47 象典·门类坐标＋案例归纳（v2\.11/.test(window.PROMPT_CORE) && !/v2\.7 合编/.test(window.PROMPT_CORE));
   check('SKILL v3.34 与 46 v1.5 入标准档', /# 判据总纲：SKILL（v3\.34）/.test(window.PROMPT_CORE) && /46 人随卦走·理气归象规则（v1\.5/.test(window.PROMPT_CORE));
   const jingxue = ['人随卦走·人物定位', 'R2.4a', 'R2.6a', 'R2.6b', 'R2.6c', '镜雪婚门 71 案', '镜雪失物 56 案', '镜雪官门 60 案', '镜雪讼门 37 案'];
   check('镜雪人随卦走断课几步全入标准档', jingxue.every((w) => window.PROMPT_CORE.includes(w)), JSON.stringify(jingxue.filter((w) => !window.PROMPT_CORE.includes(w))));
@@ -524,8 +524,18 @@ console.log('== v3.34 全量接入与象典前置（v2.2.8）==');
   check('v3.34 全量判据（补遗＋镜雪四门）入全量档', v334full.every((w) => window.PROMPT_FULL.includes(w)), JSON.stringify(v334full.filter((w) => !window.PROMPT_FULL.includes(w))));
   check('全量档含 31 案例库与 35 神煞六亲取象', /# 全量判据：案例库/.test(window.PROMPT_FULL) && /# 全量判据：神煞六亲取象/.test(window.PROMPT_FULL));
   const gb = window.CASES.filter((c) => c.id && c.id.indexOf('gb:') === 0);
-  check('观变失物古案 48 案入库且分门为失物', gb.length === 48 && gb.every((c) => c.cat === '失物' && c.gate === '失' && c.text && c.q) && window.CASES.length === 2866, 'gb=' + gb.length + ' total=' + window.CASES.length);
+  check('案例库 2524 案（去邵案 342、留汇选 821＋观变 48）', window.CASES.length === 2524 && !window.CASES.some((c) => c.src === '邵案') && window.CASES.filter((c) => c.src === '汇选').length === 821 && gb.length === 48 && gb.every((c) => c.cat === '失物' && c.gate === '失' && c.text && c.q), 'gb=' + gb.length + ' total=' + window.CASES.length);
   check('观变来源筛选与徽章已接入', appSrc.includes("'观变': 'src-gb'") && appSrc.includes("'镜雪', '观变'") && /state\.caseSrc === '观变'/.test(appSrc) && htmlSrc.includes('观变失物古案 48') && fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8').includes('.badge.src-gb'));
+  check('总原则 8-11 按 v3.34（青龙三验·非双开关·禄不作兄弟·年命例外）',
+    /8\. ★硬约束·末传与盘外不得压已成判断/.test(appSrc) && !/末传与四课三传外神将（年命\/行年\/太岁\/月建等）/.test(appSrc) &&
+    /9\. ★硬约束·官门青龙主象与格线并列参看、非双开关/.test(appSrc) && /成立三验①有气/.test(appSrc) && /年命官星／行年填源/.test(appSrc) && !/青龙与格双主象并列/.test(appSrc) &&
+    /10\. ★硬约束·禄不作兄弟、非劫财、不主竞争；盘外禄马分层/.test(appSrc) && !/禄马只认四课三传内现者、盘外不得压青龙/.test(appSrc) &&
+    /11\. ★硬约束·看盘必检位次/.test(appSrc) && /年命（本命／行年）不受/.test(appSrc));
+  check('入手八行与输出要求顺序一致（按 SKILL 判词顺序与 45 ⑪）',
+    /形→落事（问什么·现况·人位）→类核验→字象（逐字落位）→象→断→办法/.test(appSrc) &&
+    /按 SKILL 判词顺序与 45 ⑪：形→落事→人位→类核验→字象→象→断→办法/.test(appSrc) &&
+    htmlSrc.includes('形→落事→人位→类核验→字象→象→断→办法') &&
+    !appSrc.includes('认形→落事→字象→类核验→象→断→办法'));
 }
 
 console.log('== 十四门类 ==');

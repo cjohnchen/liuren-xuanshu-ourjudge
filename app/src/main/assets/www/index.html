@@ -261,7 +261,7 @@
       <div class="screen-head">
         <div>
           <p class="eyebrow">古案</p>
-          <h2>案例库 <span class="head-count" id="case-count">2866</span></h2>
+          <h2>案例库 <span class="head-count" id="case-count">2524</span></h2>
         </div>
         <button type="button" class="ghost small" id="btn-samepan2">同盘匹配</button>
       </div>
@@ -276,7 +276,7 @@
       <div id="case-loading" class="loading hidden">正在展开案卷…</div>
       <div class="case-list" id="case-list"></div>
       <button type="button" class="ghost wide hidden" id="case-more">加载更多</button>
-      <p class="muted small source-note">邵案 342 · 神言易 601 · 汇选 821 · 冯案 147 · 现壬 485 · 镜雪 422 · 观变失物古案 48，共 2866 案；原文案卷仅作学习研究。</p>
+      <p class="muted small source-note">神言易 601 · 汇选 821 · 冯案 147 · 现壬 485 · 镜雪 422 · 观变失物古案 48，共 2524 案；原文案卷仅作学习研究。</p>
     </section>
 
     <!-- ================= 我的 ================= -->
@@ -342,7 +342,7 @@
           <div><strong>邵案断语</strong><p class="muted small">AI 断课后自动依既有断课生成邵案体简断；关闭则只做 AI 断课，事后仍可手动生成</p></div>
           <label class="switch"><input type="checkbox" id="ai-shao-auto"><span></span></label>
         </div>
-        <p class="muted small" id="ai-level-hint">标准判据约 21 万字符（47 象典 v2.11 前置 ＋ SKILL v3.34 ＋ 46 理气归象 v1.5 全文）；全量约 75 万字符，需 1M 上下文模型（如 deepseek-flash／deepseek-v4-pro）。</p>
+        <p class="muted small" id="ai-level-hint">标准判据约 21 万字符（SKILL v3.34 ＋ 47 象典 v2.11 ＋ 46 理气归象 v1.5 全文）；全量约 75 万字符，需 1M 上下文模型（如 deepseek-flash／deepseek-v4-pro）。</p>
         <div class="btn-row">
           <button type="button" class="primary small" id="btn-ai-save">保存设置</button>
           <button type="button" class="ghost small" id="btn-ai-test">测试连接</button>
@@ -361,7 +361,7 @@
             <button type="button" class="link-btn small" id="btn-reset-prompts">恢复内置</button>
           </div>
         </div>
-        <p class="muted small" id="prompt-status">当前使用内置判据库 2.2.8（随安装包更新）。可导出 JSON 备份；导入自定义判据后，AI 断课优先使用自定义判据。</p>
+        <p class="muted small" id="prompt-status">当前使用内置判据库 2.2.9（随安装包更新）。可导出 JSON 备份；导入自定义判据后，AI 断课优先使用自定义判据。</p>
       </div>
 
       <div class="card">
@@ -386,10 +386,10 @@
 
       <div class="card about-card">
         <h3 class="sec-title">关于六壬天枢</h3>
-        <p>六壬天枢 <span id="app-version">v2.2.8</span>。离线排盘内核覆盖月将加时、九宗门三传、天将、旬空、遁干、五行长生、神煞、年命与旺衰；断课为规则化象解，可另行接入 AI 深读：支持判据 core/full、思考模式、断前 1–3 个背景确认（可跳过）与多轮追问；案例可存标题、备注、AI 断语与应验反馈，并记录判据版本与所用取法。盘面与导出文本均标注流派取法。</p>
-        <p class="muted small">入手八行＝AI 断课输出第一段（形→落事→字象→类核验→象→断→办法），写在六项硬检之前；判据库 v3.34：47 象典 v2.11（§一 速查／§三 坐标与案例归纳／§九 拟象补遗 546 条，§9.0 门内索引）＋袖里乾坤·起手五步补漏 17 项（干支代象表／空亡两层／四课位义／类神九件／类聚群分／趋避三法）；标准档另含 46 理气归象全文，八行首段过机检；闭口按日旬取旬尾（非固定戌亥）；贵人临辰戌分临身／入宅／入狱。</p>
+        <p>六壬天枢 <span id="app-version">v2.2.9</span>。离线排盘内核覆盖月将加时、九宗门三传、天将、旬空、遁干、五行长生、神煞、年命与旺衰；断课为规则化象解，可另行接入 AI 深读：支持判据 core/full、思考模式、断前 1–3 个背景确认（可跳过）与多轮追问；案例可存标题、备注、AI 断语与应验反馈，并记录判据版本与所用取法。盘面与导出文本均标注流派取法。</p>
+        <p class="muted small">入手八行＝AI 断课输出第一段（形→落事→人位→类核验→字象→象→断→办法），写在六项硬检之前；判据库 v3.34：SKILL 入手层已前移字象逐字落位，47 象典 v2.11（§一 速查／§三 坐标与案例归纳／§九 拟象补遗 546 条，§9.0 门内索引）随 SKILL 之后入标准档＋袖里乾坤·起手五步补漏 17 项（干支代象表／空亡两层／四课位义／类神九件／类聚群分／趋避三法）；标准档另含 46 理气归象全文，八行首段过机检；闭口按日旬取旬尾（非固定戌亥）；贵人临辰戌分临身／入宅／入狱。</p>
         <p class="muted small">盘面每一宫可点看天将、六亲、五行长生、旺衰、神煞与课传；三传竖排；古案复盘后可回看原断文字。</p>
-        <p class="muted small">案例库收录邵案 342、神言易 601、汇选 821、冯案 147、现壬 485、镜雪 422、观变失物古案 48，共 2866 案，来自随应用提供的案卷数据，仅作传统文化学习研究。古法流派互有出入，本应用取常见取法，重要事体请以现实判断与专业人士意见为准。</p>
+        <p class="muted small">案例库收录神言易 601、汇选 821、冯案 147、现壬 485、镜雪 422、观变失物古案 48，共 2524 案，来自随应用提供的案卷数据，仅作传统文化学习研究。古法流派互有出入，本应用取常见取法，重要事体请以现实判断与专业人士意见为准。</p>
         <p class="muted small">四课三传已用 1233 例有原案三传的课例回验：神言易 601 例中 593 例一致，冯案 147 例中 145 例一致，现壬 485 例中 477 例一致（差异为原案取法不同）。</p>
       </div>
 
