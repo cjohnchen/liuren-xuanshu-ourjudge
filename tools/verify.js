@@ -227,7 +227,7 @@ check('十干派除日禄外禁作正断（长生/墓/死绝/胎神）', !!promp
   ['十干派另有一套（乙申·丁亥·己亥·辛寅·癸巳），仅作括号对照，不作断', '**正断只认五行派**（水土同宫、顺行）', '金巳·水申', '日干五行墓（五行长生＋8）：乙未、丙戌、辛丑', '日干胎位（五行派火土同宫）', '日干禄前一位（随日禄，非长生派）'].every((w) => promptFullTxt.includes(w)) &&
   ['冲突时**入课传者主判，不入传者作应期**', '十干派另有一套（己胎卯）', '日干墓位（长生＋8）：乙戌', '日干帝旺（五行派）'].every((w) => !promptFullTxt.includes(w)));
 check('AI/触发词与源注十干派口径统一', /胎神用五行派火土同宫/.test(appSrc) && /除日禄外，不以十干派断长生／墓／死／绝／胎神/.test(appSrc) && /十干派（阴干逆行）只作括号对照，不作断，不得并列取用/.test(appSrc) && /胎神从五行派（火土同宫，戊己胎子）/.test(fs.readFileSync(path.join(wwwDir, 'js/analyze.js'), 'utf8')) && /除日禄外不以十干派断长生／墓／死／绝／胎神/.test(trigSrc));
-const xiangV320 = ['47 象典·门类坐标＋案例归纳（v2.7', '9.0 门内索引', '拟象补遗', '546 条', '回 §三.1 坐标', '§九 按门拟象补遗'];
+const xiangV320 = ['47 象典·门类坐标＋案例归纳（v2.11', '9.0 门内索引', '拟象补遗', '546 条', '回 §三.1 坐标', '§九 按门拟象补遗'];
 check('v3.20 各门拟象补遗已入核心与全量（断案查得到 §九）', !!promptCoreTxt && !!promptFullTxt && xiangV320.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const fourBatchReview = ['四批总审（96 案）原则级收束', '证据层级固定，不得越层翻转', '三答分列，主问先定', '泛象不越级定具体', '概率以原 p 为准，不再机械压缩', '修订纪律：单案不立总则，同类边界合并'];
 check('四批总审五条已入核心与全量', !!promptCoreTxt && !!promptFullTxt && fourBatchReview.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
@@ -243,9 +243,9 @@ const nineBatchReview = ['2026-12-16 现壬辑录盲测第九批（有效 21 案
 check('第九批带门边界已入核心与全量', !!promptCoreTxt && !!promptFullTxt && nineBatchReview.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const tenBatchReview = ['2026-12-16 现壬辑录盲测第十批（有效 29 案）修订：九条带门边界＋概率校准纪律', '家族／继承类财不凭空鬼断贫', '多选职业先按选项配类神', '讼门他人血光与六亲病灾', '多人同考分场分宫', '空亡只读延迟不否当日办成', '抢票／票务把波折与结果分开', '检查／抽查「有检查≠抽到我」', '主动投资／合作来合象', '来意、面试、应期与名分补救', '概率校准纪律'];
 check('第十批带门边界已入核心与全量', !!promptCoreTxt && !!promptFullTxt && tenBatchReview.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
-const officeSplit = ['2026-12-16 官门分型：官场仕途 vs 普通职场升迁', '科甲功名／考试取录', '官场仕途', '普通职场', '天吏／城吏／皇诏', '升与满任／善后分读', '不直译普通职场', '多代占／多人同占', '岗位实存', '竞争看兄弟／比劫／他人之禄', '领导真实动作', '升迁仍分三层', '禄空／禄被夺只主待遇虚／名分未落／被顶替', '官星空≠岗位虚', '父母空墓只主流程／公示延迟', '竞岗会不会失败／被优化属去留', '升迁成败与升后坐稳分读', '共用吉格须天官兜底', '干上空', '禄被夺', '玄空', '冲宅', '年命与应期贴题面流程', '月建填实／冲空'];
+const officeSplit = ['2026-12-16 官门分型：官场仕途 vs 普通职场升迁', '科甲功名／考试取录', '官场仕途', '普通职场', '天吏／城吏／皇诏', '升与满任／善后分读', '不直译普通职场', '多代占／多人同占', '岗位实存', '竞争看兄弟／比劫（不取禄：禄不作兄弟、不主竞争）', '领导真实动作', '升迁仍分三层', '禄空／禄被夺只主待遇虚／名分未落／被顶替', '官星空≠岗位虚', '父母空墓只主流程／公示延迟', '竞岗会不会失败／被优化属去留', '升迁成败与升后坐稳分读', '共用吉格须天官兜底', '干上空', '禄被夺', '玄空', '冲宅', '年命与应期贴题面流程', '月建填实／冲空'];
 check('官场仕途与普通职场升迁分型已入核心与全量', !!promptCoreTxt && !!promptFullTxt && officeSplit.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
-const qinglongDeep = ['七、陈公献官案深化（官员占：青龙可一锤定音，但只定「升」不定「善后」）', '月将乘青龙，片言入相', '青龙是官象本身，不是普通吉神', '初害中脱而末传月将青龙→将来大拜', '太岁作鬼冲克青龙', '龙神克岁君／克太岁', '太岁龙神落陷', '蛇化为龙', '龙化为蛇', '初龙末蛇止于兵宪', '龙神克下／龙马克下', '龙禄克绝／传墓', '青龙空绝无填再逢日禄空、伏吟等→直主罢位', '初传青龙内战（将克神）反主奇遇超迁', '月将青龙加临干支＋官鬼空陷→公讼辩雪', '普通职场升迁仍以岗位实存、竞争、领导真实动作为主', '青龙不现或休囚先查填源与禄印马，不单凭不现判无官', '官员占青龙权重最高'];
+const qinglongDeep = ['七、陈公献官案深化（官员占：青龙可一锤定音，但只定「升」不定「善后」；口径以本条为准）', '月将乘青龙，片言入相', '青龙是官象本身，不是普通吉神', '初害中脱而末传月将青龙→将来大拜', '太岁作鬼冲克青龙', '龙神克岁君／克太岁', '太岁龙神落陷', '蛇化为龙', '龙化为蛇', '初龙末蛇止于兵宪', '龙神克下／龙马克下', '龙禄克绝／传墓', '青龙空绝无填再逢日禄空、伏吟等→直主罢位', '初传青龙内战（将克神）反主奇遇超迁', '月将青龙加临干支＋官鬼空陷→公讼辩雪', '普通职场升迁仍以岗位实存、竞争、领导真实动作为主', '青龙不现或休囚先查填源与禄印马，不单凭不现判无官', '官员占青龙权重最高'];
 check('官门青龙陈公献案例深化已入核心与全量', !!promptCoreTxt && !!promptFullTxt && qinglongDeep.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const trialSplit = ['竞争性选拔', '达标性认证', '志愿位', '初传＝一志愿', '支上旬空＝缺额能进', '干支交互相合＝定成败项', '多阶段', '校空只保初选有名额，不保终录', '分科分场', '考过≠拿证', '告知承诺抽查', '凶象只压过程/分数/补考', '自己状态', '支上/支阴＝单位与面试官态度', '三层分读', '公示/录用', '禄空/官星空只压待遇/名分未落', '去留/匹配', '招聘方 vs 求职者', '求职/面试 40%', '去留 25%', '判前四问', '倒车入库'];
 check('试门分型（升学考/证件考/面试）已入核心与全量', !!promptCoreTxt && !!promptFullTxt && trialSplit.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
@@ -263,7 +263,7 @@ const sevenFill = ['## 〇、总原则（每课必守，先于一切）', '判�
 check('判前强制七填已入核心与全量', !!promptCoreTxt && !!promptFullTxt && sevenFill.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 const seventh2 = ['无硬否≠三证齐', '无强反证 0.65–0.85', '幅度校准', '43_条款级标签表', '条级覆盖＞节默认＞无则 C', 'RG02 财·成事型', 'RG23 婚·未在一起', 'RG28 病＝能苏醒', '全量复盘校准与两门门槛复核', '押不成门槛复核'];
 check('三证不齐落档与43标签表已入核心与全量', !!promptCoreTxt && !!promptFullTxt && seventh2.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)) && promptFullTxt.includes('yhat 按第二节双向举证比较定') && promptFullTxt.includes('边界裁定（RG02'));
-const xingshi = ['入手层（2026-12-26 立', '形 → 落事（问什么＋现实情况，定门定类）→ 字象（逐字落位）→ 类核验 → 象 → 断成败 → 办法', '有门有类才有象', '字象（逐字落位）', '现况只作填位、定段、验门，不当结论', '⑪形事象断', '形写不出＝停', '类神不得写在形前', '谁对谁做了什么', '怎么办＝', '47_象典_门类坐标', '47` 象典：§三 坐标＋案例归纳／§九 按门拟象补遗', 'v2.7 合编', '合象', '1322', '起手补漏', '入手八行', '十二长生（按日干）', '谋望／来意／比赛', '神煞起例', '旬尾'];
+const xingshi = ['入手层（2026-12-26 立', '形 → 落事（问什么＋现实情况，定门定类）→ 字象（逐字落位）→ 类核验 → 象 → 断成败 → 办法', '有门有类才有象', '字象（逐字落位）', '现况只作填位、定段、验门，不当结论', '⑪形事象断', '形写不出＝停', '类神不得写在形前', '谁对谁做了什么', '怎么办＝', '47_象典_门类坐标', '47` 象典：§三 坐标＋案例归纳／§九 按门拟象补遗', 'v2.11 合编', '合象', '1322', '起手补漏', '入手八行', '十二长生（按日干）', '谋望／来意／比赛', '神煞起例', '旬尾'];
 check('形事类象断入手层已入核心与全量', !!promptCoreTxt && !!promptFullTxt && xingshi.every((w) => promptCoreTxt.includes(w) && promptFullTxt.includes(w)));
 check('AI断课输出首段＝入手八行（在六项硬检之前）', /0\. 正文第一段必须先写「入手八行」/.test(appSrc) && /形写不出＝停/.test(appSrc) && appSrc.indexOf('0. 正文第一段必须先写「入手八行」') > 0 && appSrc.indexOf('0. 正文第一段必须先写「入手八行」') < appSrc.indexOf('1. 入手八行之后，再逐行写出「六项硬检」'));
 
@@ -274,10 +274,10 @@ check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/p
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.7 关于版本', /v2\.2\.7/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.7';/.test(appSrc) && /内置判据库 2\.2\.7/.test(htmlSrc));
+check('2.2.8 关于版本', /v2\.2\.8/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.8';/.test(appSrc) && /内置判据库 2\.2\.8/.test(htmlSrc));
 check('v2.2.4 默认模型 deepseek-flash（deepseek-chat 已停用）', /aiModel: 'deepseek-flash'/.test(appSrc) && /placeholder="deepseek-flash" list="ai-model-list"/.test(htmlSrc) && /deepseek-v4-pro/.test(htmlSrc) && !/placeholder="deepseek-chat"/.test(htmlSrc));
-check('v2.2.7 关于页判据描述已更新（v3.22，含贵人临辰戌三分）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.22：47 象典 v2\.7/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc));
+check('v2.2.8 关于页判据描述已更新（v3.34，47 v2.11 前置＋闭口／贵人三分）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.34：47 象典 v2\.11/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
@@ -429,10 +429,10 @@ const xrAll = window.CASES.filter((c) => c.src === '现壬');
 check('现壬案例 485 全收', xrAll.length === 485 && xrAll.every((c) => c.id && c.q && c.text && c.day && c.jiang && c.shi && c.jian && c.ch) && new Set(window.CASES.map((c) => c.id)).size === window.CASES.length, 'count=' + xrAll.length);
 const xr = verifyGroup('现壬', (c) => c.src === '现壬', { total: 485 });
 check('现壬回验 477/485', xr.ok === 477 && xr.bad === 3 && xr.shOk === 52 && xr.shDiff === 5, 'ok=' + xr.ok + ' bad=' + xr.bad + ' sh=' + xr.shOk + '/' + (xr.shOk + xr.shDiff));
-check('现壬来源筛选与徽章', appSrc.includes("'现壬': 'src-xr'") && appSrc.includes("'冯案', '现壬'") && htmlSrc.includes('现壬 485') && htmlSrc.includes('共 2818 案') && htmlSrc.includes('case-count">2818'));
+check('现壬来源筛选与徽章', appSrc.includes("'现壬': 'src-xr'") && appSrc.includes("'冯案', '现壬'") && htmlSrc.includes('现壬 485') && htmlSrc.includes('共 2866 案') && htmlSrc.includes('case-count">2866'));
 const jxAll = window.CASES.filter((c) => c.src === '镜雪');
 check('镜雪案例 422 全收', jxAll.length === 422 && jxAll.every((c) => c.id && c.q && c.text && c.day && c.jiang && c.shi && c.jian && c.ch) && new Set(window.CASES.map((c) => c.id)).size === window.CASES.length, 'count=' + jxAll.length);
-check('镜雪来源筛选与徽章', appSrc.includes("'镜雪': 'src-jx'") && appSrc.includes("'现壬', '镜雪'") && htmlSrc.includes('镜雪 422') && htmlSrc.includes('共 2818 案') && fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8').includes('.badge.src-jx'));
+check('镜雪来源筛选与徽章', appSrc.includes("'镜雪': 'src-jx'") && appSrc.includes("'现壬', '镜雪'") && htmlSrc.includes('镜雪 422') && htmlSrc.includes('共 2866 案') && fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8').includes('.badge.src-jx'));
 
 const cat14 = (typeof XSA !== 'undefined' && XSA.CATS ? XSA.CATS.map((c) => c.id) : []);
 check('案例分门＝最新十四门', cat14.length === 14 && window.CASES.every((c) => cat14.includes(c.cat)) && cat14.every((k) => window.CASES.some((c) => c.cat === k)), JSON.stringify([...new Set(window.CASES.map((c) => c.cat))]));
@@ -511,6 +511,21 @@ console.log('== 贵人临辰戌三分（v2.2.7）==');
   const patSrc2 = fs.readFileSync(path.join(wwwDir, 'js/patterns.js'), 'utf8');
   check('目录两格文案已分家（限余八干／乙辛日临身）', /仅余八干且非辰戌日/.test(patSrc2) && /乙辛日占名贵人临身/.test(patSrc2));
   check('判据正文：贵人临辰戌三分已入全量', /贵人临辰戌三分（毕法 47/.test(promptFullTxt) && /余八干.*始名入狱/.test(promptFullTxt));
+}
+
+
+console.log('== v3.34 全量接入与象典前置（v2.2.8）==');
+{
+  check('47 象典 v2.11 前置至 CORE 最前', window.PROMPT_CORE.startsWith('# 47 象典·门类坐标＋案例归纳（v2.11') && window.PROMPT_CORE.indexOf('# 47 象典') < window.PROMPT_CORE.indexOf('# 判据总纲：SKILL') && !/v2\.7 合编/.test(window.PROMPT_CORE));
+  check('SKILL v3.34 与 46 v1.5 入标准档', /# 判据总纲：SKILL（v3\.34）/.test(window.PROMPT_CORE) && /46 人随卦走·理气归象规则（v1\.5/.test(window.PROMPT_CORE));
+  const jingxue = ['人随卦走·人物定位', 'R2.4a', 'R2.6a', 'R2.6b', 'R2.6c', '镜雪婚门 71 案', '镜雪失物 56 案', '镜雪官门 60 案', '镜雪讼门 37 案'];
+  check('镜雪人随卦走断课几步全入标准档', jingxue.every((w) => window.PROMPT_CORE.includes(w)), JSON.stringify(jingxue.filter((w) => !window.PROMPT_CORE.includes(w))));
+  const v334full = ['邵案补象', '古案补象', '禄不作兄弟、非劫财、不主竞争', '惊恐不宁、禄位或名分恐失、饭碗不稳', '观变失物古案 48', '陈公献官案深化', '镜雪讼门 37 案·人随卦走看盘法', '镜雪官门 60 案·人随卦走看盘法', '镜雪失物 56 案·人随卦走看盘法', '镜雪婚门 71 案·人随卦走看盘法'];
+  check('v3.34 全量判据（补遗＋镜雪四门）入全量档', v334full.every((w) => window.PROMPT_FULL.includes(w)), JSON.stringify(v334full.filter((w) => !window.PROMPT_FULL.includes(w))));
+  check('全量档含 31 案例库与 35 神煞六亲取象', /# 全量判据：案例库/.test(window.PROMPT_FULL) && /# 全量判据：神煞六亲取象/.test(window.PROMPT_FULL));
+  const gb = window.CASES.filter((c) => c.id && c.id.indexOf('gb:') === 0);
+  check('观变失物古案 48 案入库且分门为失物', gb.length === 48 && gb.every((c) => c.cat === '失物' && c.gate === '失' && c.text && c.q) && window.CASES.length === 2866, 'gb=' + gb.length + ' total=' + window.CASES.length);
+  check('观变来源筛选与徽章已接入', appSrc.includes("'观变': 'src-gb'") && appSrc.includes("'镜雪', '观变'") && /state\.caseSrc === '观变'/.test(appSrc) && htmlSrc.includes('观变失物古案 48') && fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8').includes('.badge.src-gb'));
 }
 
 console.log('== 十四门类 ==');

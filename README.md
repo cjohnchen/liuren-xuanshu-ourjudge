@@ -1,6 +1,6 @@
 # 大六壬·玄枢（我方判据版）· liuren-xuanshu-ourjudge
 
-> 当前版本 **v2.2.7**（versionCode 58，2026-12-27）——判据库 **v3.22**（贵人临辰戌三分：**余八干**才名「贵临狱」入狱；**乙辛日**名「贵人临身」不作入狱、反宜干投贵人＝毕法 47「贵虽在狱宜临干」（乙寄辰、辛寄戌＝临干上）；**辰戌日**名「贵人入宅」亦非狱；47 象典 v2.7／41 三证／46 理气归象／45 形事类象断）。天枢 `patterns.js` 两格判定按日干日支分开，不再同 key 互吞。
+> 当前版本 **v2.2.8**（versionCode 59，2026-12-29）——判据库 **v3.34** 全量接入：**47 象典 v2.11 前置至 CORE 最前**（§一 速查／§三 坐标／§九 拟象补遗 546 条＋邵案／禄虎／古案补象）、`SKILL` v3.34、`46` v1.5（镜雪婚 71／失物 56／官门 60／讼门 37 案·人随卦走看盘法与断课几步）、`02` 四门总纲、禄不作兄弟、讼门禄乘白虎、陈公献官门 49 案、邵彦和 53 案、失物古案 48 案；案例库扩至 **2866 案·七库**（＋观变失物古案 48）。闭口＝旬尾、贵人临辰戌三分等排盘内核保持已修版本。
 
 > 本仓库以天枢「大六壬·玄枢」1.4.25 为界面/内核/案例基底，AI 断课改用我方 4.0 判据体系。天枢原项目见 cjohnchen/tianshu。
 
@@ -9,7 +9,7 @@
 - **判据**：`assets/www/data/prompts.js`、`desktop/www/data/prompts.js` 由天枢自带判据替换为**我方 4.0 判据**（PROMPT_CORE / PROMPT_FULL / PROMPT_ORACLE 三段，含凡占总诀、十八门看法细目、十八门类神诸煞、寻源编五卡）。
 - **断课拼装**：`app.js` 的 `aiSystemFor()` 改为我方拼装 = principles 12 条铁律 + 判据正文 + ORACLE 恒拼 + 课体辞典（`pattern-digest.js`，新增）+ 输出顺序。
 - **旁路天枢硬检**：`XST.checkOutput` 已旁路（`if (false && ...)`），断课首轮结果即为最终结果，不再被天枢「六项硬检/十四项格式」二次改写。
-- **版本**：Android `versionCode 58 / versionName 2.2.7`（包名 com.ourjudge.liurentianshu）；Windows 为 Electron 便携版。
+- **版本**：Android `versionCode 59 / versionName 2.2.8`（包名 com.ourjudge.liurentianshu）；Windows 为 Electron 便携版。
 
 界面、起课、盘面、案例（全量 2396 案）、我的等功能**全部保持天枢原样**，我方原版仓库与 APK 不受影响。
 

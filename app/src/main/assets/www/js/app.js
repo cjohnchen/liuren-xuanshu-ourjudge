@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '2.2.7';
+  var APP_VERSION = '2.2.8';
   var XS = window.XS;
   var XSA = window.XSA;
   var XST = window.XST;
@@ -99,7 +99,8 @@
     '胎产': '胎产', '天时': '天时'
   };
   var CASE_CAT_KEYS = ['通用', '终身', '财运', '婚姻', '疾病', '功名', '前程', '考试', '出行', '失物', '官讼', '家宅', '胎产', '天时'];
-  var SRC_CLASS = { '邵案': 'src-shao', '神言易': 'src-sy', '汇选': 'src-hx', '冯案': 'src-feng', '现壬': 'src-xr', '镜雪': 'src-jx' };
+  var SRC_CLASS = { '邵案': 'src-shao', '神言易': 'src-sy', '汇选': 'src-hx', '冯案': 'src-feng', '现壬': 'src-xr', '镜雪': 'src-jx', '观变': 'src-gb' };
+  function srcClass(s) { return /^观变/.test(s || '') ? 'src-gb' : (SRC_CLASS[s] || ''); }
   var FEEDBACK_LABEL = { pending: '待观察', hit: '应验', partial: '部分应验', miss: '不应验', unknown: '存疑' };
 
   var KEY_SHA = {
@@ -663,10 +664,10 @@
     if (!el) return;
     var lvl = settings.aiLevel;
     if (lvl === 'full') {
-      el.textContent = '全量判据约 66 万字符（含 47 象典＋41/46/45/42）；需 1M 上下文模型（如 deepseek-flash／deepseek-v4-pro），小上下文模型可能报错或截断。';
+      el.textContent = '全量判据约 75 万字符（47 象典前置＋SKILL v3.34＋46 v1.5＋02/14/03/01/30/27/41/45/42/31/35，含镜雪人随卦走各门断法）；需 1M 上下文模型（如 deepseek-flash／deepseek-v4-pro），小上下文模型可能报错或截断。';
       el.style.color = 'var(--cinnabar)';
     } else if (lvl === 'core') {
-      el.textContent = '标准判据约 19 万字符（含 47 象典 546 条拟象补遗＋46 理气归象全文），适合常规 128K 以上模型；每次请求都会携带，耗时与费用略增。';
+      el.textContent = '标准判据约 21 万字符（47 象典 v2.11 前置＋SKILL v3.34＋46 理气归象 v1.5 全文，含镜雪人随卦走几步），适合常规 128K 以上模型；每次请求都会携带，耗时与费用略增。';
       el.style.color = '';
     } else {
       el.textContent = '精简模式仅发送内置要点，最快最省，适合快速试断。';
@@ -2789,7 +2790,7 @@
 
   function renderCaseFilters() {
     var srcBox = $('#case-src'), catBox = $('#case-cat');
-    var srcs = ['全部', '邵案', '神言易', '汇选', '冯案', '现壬', '镜雪'];
+    var srcs = ['全部', '邵案', '神言易', '汇选', '冯案', '现壬', '镜雪', '观变'];
     if (srcBox) {
       srcBox.innerHTML = srcs.map(function (s) {
         return '<button type="button" class="filter-chip' + (state.caseSrc === s ? ' active' : '') +
@@ -2816,7 +2817,7 @@
     if (!window.CASES) return [];
     var q = state.caseQ.toLowerCase();
     return window.CASES.filter(function (c) {
-      if (state.caseSrc !== '全部' && c.src !== state.caseSrc) return false;
+      if (state.caseSrc !== '全部' && !(state.caseSrc === '观变' ? /^观变/.test(c.src || '') : c.src === state.caseSrc)) return false;
       if (state.caseCat !== '全部' && c.cat !== state.caseCat) return false;
       if (q) {
         var hay = (c.q || '') + ' ' + (c.day || '') + ' ' + (c.keti || '') + ' ' +
@@ -2835,7 +2836,7 @@
     var flag = (c.day && c.jiang && c.shi) ? '<span class="case-flag">可复盘</span>' : '';
     return '<button type="button" class="case-item" data-case-id="' + esc(c.id) + '">' +
       '<div class="case-head">' +
-        '<span class="badge ' + esc(SRC_CLASS[c.src] || '') + '">' + esc(c.src || '古案') + '</span>' +
+        '<span class="badge ' + esc(srcClass(c.src)) + '">' + esc(c.src || '古案') + '</span>' +
         '<span class="case-day">' + esc(meta) + '</span>' +
         '<span class="badge cat">' + esc(cat) + '</span>' +
       '</div>' +

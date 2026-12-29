@@ -844,3 +844,4 @@ textarea::placeholder,input::placeholder{color:#b4a48d}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
+.badge.src-gb{color:#8a5a2b;border-color:rgba(138,90,43,.3);background:rgba(138,90,43,.07)}
