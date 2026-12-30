@@ -15,7 +15,7 @@ OUT = os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'www', 'js', 'kb-xiuliq
 
 HEAD = re.compile(r'^(#{2,3})\s+(.+?)\s*$')
 TOP_H1 = re.compile(r'^#\s+(.+?)\s*$')
-ID_RE = re.compile(r'^(T\d+(?:\.\d+)?|A\d+(?:\.[^\s（(]+)?|后记|知识库编纂说明)\b')
+ID_RE = re.compile(r'^(T\d+(?:\.\d+)?|A\d+(?:\.[^：:\s（(]+)?|后记|知识库编纂说明)')
 
 
 def split_sections(text, fallback_prefix):

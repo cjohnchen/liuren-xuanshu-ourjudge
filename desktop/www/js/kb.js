@@ -295,6 +295,116 @@ function gujiHitsForGate(gate){
   return out;
 }
 
+/* ===== 《袖里乾坤》原书按盘命中注入（A 方案）=====
+ * 分层轮转取节：A2 本门／T7 命中天将／T9 命中六亲／T10 课传／T8 命中神煞／T5 月将／A1 应期趋避／T6 基础／A2 总说。
+ * 总预算 8000 字，每类均有代表，不挤占判据流；冲突时以判据库与铁律为准。 */
+const XIULI_A2={
+  通用:'A2.总说',天时:'A2.天气占',天气:'A2.天气占',家宅:'A2.家宅占',婚姻:'A2.婚姻占',
+  胎产:'A2.胎孕生产占',胎:'A2.胎孕生产占',考试:'A2.考试占',功名:'A2.工作占',工作:'A2.工作占',
+  前程:'A2.工作占',官:'A2.工作占',财运:'A2.经济占',财:'A2.经济占',经济:'A2.经济占',
+  官讼:'A2.官讼占',讼:'A2.官讼占',失物:'A2.盗失占',失:'A2.盗失占',出行:'A2.出行占',行:'A2.出行占',
+  疾病:'A2.疾病占',病:'A2.疾病占',终身:'A2.终身占',行人:'A2.行人占',体育:'A2.体育占',
+  战争:'A2.战争占',射覆:'A2.射覆占',时事:'A2.时事占',阴宅:'A2.阴宅占'
+};
+const XIULI_T7={贵:'T7.3',蛇:'T7.4',雀:'T7.5',合:'T7.6',勾:'T7.7',青:'T7.8',空:'T7.9',虎:'T7.10',常:'T7.11',玄:'T7.12',阴:'T7.13',后:'T7.14'};
+const XIULI_T9={父母:'T9.4',官鬼:'T9.3',妻财:'T9.2',财:'T9.2',子孙:'T9.5',兄弟:'T9.1',禄:'T9.1'};
+function matchXiuli(pan,gate){
+  const secs=(XIULI.sections||[]), byId={};
+  secs.forEach(s=>{ byId[s.id]=s; });
+  const take=(id,cap)=>{
+    const s=byId[id]; if(!s||!s.text) return null;
+    let text=s.text.trim();
+    if(cap&&text.length>cap) text=text.slice(0,cap)+'\n…（节选，全文见知识库页「袖里乾坤」）';
+    return {title:s.title,text};
+  };
+  const groups=[];
+  const pushGroup=(name,items,cap)=>{ const f=items.filter(Boolean); if(f.length) groups.push({name,items:f,cap:cap||1000}); };
+  const g=String(gate||'').trim();
+  const a2=XIULI_A2[g]||XIULI_A2[String(g).replace(/门$/,'')]||'A2.总说';
+
+  /* 1. A2 本门断法与原书实例（2000 字） */
+  pushGroup('本门断法',[take(a2,2000)],2000);
+
+  /* 2. A1 应期与趋避（1000 字，必入） */
+  pushGroup('应期趋避',[take('A1.2',1000),take('A1.3',1000)],1000);
+
+  /* 3. T7 盘上实际天将逐将释论（1100 字） */
+  const t=panTerms(pan), t7=[];
+  t.gens.forEach(gn=>{
+    const id=XIULI_T7[GOD_SHORT[gn]||gn]||XIULI_T7[gn];
+    if(id) t7.push(take(id,1100));
+  });
+  if(!t7.length) t7.push(take('T7.2',1100));
+  pushGroup('天将释论',t7,1100);
+
+  /* 4. T9 盘上命中六亲性质（1000 字） */
+  const lq=matchLiuqin(pan).map(e=>e.name), t9=[];
+  lq.forEach(n=>{ const id=XIULI_T9[n]; if(id) t9.push(take(id,1000)); });
+  if(t9.length) t9.push(take('T9.0',900));
+  pushGroup('六亲性质',t9,1000);
+
+  /* 5. T10 四课三传概论（1000 字） */
+  const t10=[take('T10.1',1000),take('T10.2',1000),take('T10.3',1000)];
+  if(pan&&pan.ming) t10.push(take('T10.5',1000));
+  if(pan&&pan.keti) t10.push(take('T10.6',1000));
+  if(pan&&pan.shi) t10.push(take('T10.4',1000));
+  t10.push(take('T10.0',1000));
+  pushGroup('课传概论',t10,1000);
+
+  /* 6. T8 盘上命中神煞对应起例系统（700 字） */
+  const shNames=Object.keys((pan&&pan.shensha)||{}).reduce((a,z)=>{
+    ((pan&&pan.shensha)||{})[z].forEach(x=>{
+      const nm=Array.isArray(x)?x[0]:(x&&x.name)||'';
+      if(nm&&a.indexOf(nm)<0) a.push(nm);
+    });
+    return a;
+  },[]);
+  const t8=[];
+  ['T8.2','T8.3','T8.4','T8.5','T8.6','T8.7'].forEach(id=>{
+    const s=byId[id];
+    if(s&&shNames.some(nm=>s.text.indexOf(nm)>=0)) t8.push(take(id,700));
+  });
+  if(t8.length) t8.push(take('T8.1',700));
+  pushGroup('神煞起例',t8.slice(0,3),700);
+
+  /* 7. T5 月将释论：总说＋本盘月将逐将行（500 字） */
+  const t5=byId['T5'], t5s=[];
+  if(t5){
+    const lines=t5.text.split('\n'), head=lines.filter(l=>l.startsWith('> ')||l.startsWith('**逐将类象**')).join('\n');
+    const j=pan&&pan.jiang||'';
+    const row=lines.find(l=>l.startsWith('|')&&l.split('|').some(c=>c.trim()===j)&&!l.includes('---'));
+    t5s.push({title:'T5 月将释论（'+j+'将）',text:(head+'\n'+row).trim().slice(0,500)});
+  }
+  pushGroup('月将类象',t5s,500);
+
+  /* 8. T6 月将理论基础（分野·阴阳分法·长生诀，500 字） */
+  pushGroup('月将基础',[take('T6.1',500),take('T6.2',500),take('T6.3',500)],500);
+
+  /* 9. A2 总说（实例研究方法与态度，200 字） */
+  if(a2!=='A2.总说') pushGroup('实例方法',[take('A2.总说',200)],200);
+
+  /* 按组轮转取节，每组有独立上限，保证 T5–T10／A1／A2 均入且总长 ≤8000 */
+  const out=[], used={}, usedChars={}, BUDGET=8000;
+  let total=0;
+  while(total<BUDGET){
+    let added=false;
+    for(let gi=0;gi<groups.length&&total<BUDGET;gi++){
+      const grp=groups[gi], idx=used[gi]||0;
+      if(idx>=grp.items.length) continue;
+      const left=Math.min(grp.cap-(usedChars[gi]||0), BUDGET-total);
+      if(left<200) continue;
+      const it=grp.items[idx]; used[gi]=idx+1;
+      let body=it.text;
+      if(body.length>left) body=body.slice(0,left)+'\n…（节选）';
+      out.push('【袖里乾坤·'+grp.name+'｜'+it.title+'】\n'+body);
+      usedChars[gi]=(usedChars[gi]||0)+body.length;
+      total+=body.length; added=true;
+    }
+    if(!added) break;
+  }
+  return out.length?{count:out.length,chars:total,text:out.join('\n\n')}:null;
+}
+
 function makeSources(pan,opts){
   opts=opts||{};
   const day=pan&&pan.day||'';
@@ -367,6 +477,10 @@ function makeSources(pan,opts){
       out.push({key:'guji',title:'古籍摘句 · '+gate.replace(/门$/,'')+'门',
         text:guji.map(x=>'《'+x.book+'》· '+x.head+'\n'+x.text).join('\n\n')});
     }
+  }
+  const xiuli=matchXiuli(pan,gate);
+  if(xiuli){
+    out.push({key:'xiuli',title:'袖里乾坤 · 按盘命中（'+xiuli.count+' 节）',text:xiuli.text});
   }
   return out;
 }
@@ -808,5 +922,5 @@ function stats(){
   return '袖里乾坤 '+XIULI_ALL.length+' 节（T1–T10／A1–A2＋辞典） · 集应钤 '+Object.keys(JIYIN).length+' 课 · 理气 720 局 · 直指 720 篇 · 课经 '+Object.keys(KEJING.content||{}).length+' 篇 · 课例毕法 '+Object.keys(KELIBIFA.content||{}).length+' 句 · 课体象义 '+ketiCount+' 条 · 取象 '+Object.keys(XIANGYI).length+' 条 · 六亲 '+Object.keys(LIUQIN).length+' 类 · 长生十二宫 '+Object.keys(CHANGSHENG).length+' 宫 · 天将乘临 '+tjclCount+' 条 · 分类占验 '+(FLZ.entries||[]).length+' 条 · 占验古例 '+(FLZ.cases||[]).length+' 条 · 神煞词典 '+SHENSHA.length+' 条 · 古籍 '+GUJI.length+' 部（'+Math.round(gujiChars/10000)+'万字） · 判据库 '+promptSections().length+' 节 · 课格 '+(((root.XSP&&root.XSP.CATALOG)||[]).length)+' 条 · 库存案例 '+((root.CASES||[]).length)+' 案';
 }
 
-root.KB={match,makeSources,search,stats,liqiText,zhizhiText,ketiDetailText,kejingText,kelibifaText,xiangyiText,liuqinText,changshengText,tjclText,matchKeti,matchKejing,matchKelibifa,matchXiangyi,matchLiuqin,matchChangsheng,matchTjcl,matchShensha,gujiSections,flzCategoriesForGate,indexList,retrieve,relatedCases,relatedForCase,relatedTerms,caseText,caseMatchText,caseEntry,queryTerms,promptSections,patternEntries};
+root.KB={match,makeSources,matchXiuli,search,stats,liqiText,zhizhiText,ketiDetailText,kejingText,kelibifaText,xiangyiText,liuqinText,changshengText,tjclText,matchKeti,matchKejing,matchKelibifa,matchXiangyi,matchLiuqin,matchChangsheng,matchTjcl,matchShensha,gujiSections,flzCategoriesForGate,indexList,retrieve,relatedCases,relatedForCase,relatedTerms,caseText,caseMatchText,caseEntry,queryTerms,promptSections,patternEntries};
 })(typeof window!=='undefined'?window:this);

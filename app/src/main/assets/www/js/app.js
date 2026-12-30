@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '2.2.11';
+  var APP_VERSION = '2.2.12';
   var XS = window.XS;
   var XSA = window.XSA;
   var XST = window.XST;
@@ -108,7 +108,8 @@
     { key: 'flz', label: '分类占验（按门）' },
     { key: 'shensha', label: '神煞释义' },
     { key: 'same', label: '同盘古案' },
-    { key: 'guji', label: '古籍摘句（按门）' }
+    { key: 'guji', label: '古籍摘句（按门）' },
+    { key: 'xiuli', label: '袖里乾坤（按盘命中）' }
   ];
   var DEFAULT_KB_OPTS = KB_SOURCES.map(function (s) { return s.key; });
 
