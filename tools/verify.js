@@ -279,10 +279,16 @@ check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/p
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.13 关于版本', /v2\.2\.13/.test(htmlSrc) && !/v2\.2\.12/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.13';/.test(appSrc) && /内置判据库 2\.2\.13/.test(htmlSrc) && /versionCode 64/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /versionName '2\.2\.13'/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /"version": "2\.2\.13"/.test(fs.readFileSync(path.join(__dirname, '..', 'desktop/package.json'), 'utf8')));
+check('2.2.14 关于版本', /v2\.2\.14/.test(htmlSrc) && !/v2\.2\.13/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.14';/.test(appSrc) && /内置判据库 2\.2\.14/.test(htmlSrc) && /versionCode 65/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /versionName '2\.2\.14'/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /"version": "2\.2\.14"/.test(fs.readFileSync(path.join(__dirname, '..', 'desktop/package.json'), 'utf8')));
+check('v2.2.14 Gradle 构建配置（targetSdk 35／release 签名入 gradle／wrapper 镜像）', (() => {
+  const g = fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8');
+  const w = fs.readFileSync(path.join(__dirname, '..', 'gradle/wrapper/gradle-wrapper.properties'), 'utf8');
+  return /targetSdk 35/.test(g) && /signingConfig signingConfigs\.release/.test(g) && /enableV3Signing true/.test(g)
+    && /mirrors\.cloud\.tencent\.com\/gradle/.test(w) && /networkTimeout=60000/.test(w);
+})());
 check('v2.2.4 默认模型 deepseek-flash（deepseek-chat 已停用）', /aiModel: 'deepseek-flash'/.test(appSrc) && /placeholder="deepseek-flash" list="ai-model-list"/.test(htmlSrc) && /deepseek-v4-pro/.test(htmlSrc) && !/placeholder="deepseek-chat"/.test(htmlSrc));
-check('v2.2.13 关于页判据与知识库描述（v3.36＋土墓水土同宫＋袖里乾坤全编 158 节＋断课按盘命中注入）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.36：SKILL 入手层已前移字象逐字落位、禄乘白虎与白虎催官分门读法/.test(htmlSrc) && /土墓水土同宫（土墓辰，火土墓戌为误说不取）/.test(htmlSrc) && /SKILL v3\.36/.test(htmlSrc) && /47 象典 v2\.11/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc) && /袖里乾坤》原书全编 T1–T10／A1–A2/.test(htmlSrc) && /158 节/.test(htmlSrc) && /断课资料库注入新增「袖里乾坤（按盘命中）」/.test(htmlSrc));
+check('v2.2.14 关于页判据与知识库描述（v3.36＋土墓水土同宫＋袖里乾坤全编 158 节＋断课按盘命中注入）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.36：SKILL 入手层已前移字象逐字落位、禄乘白虎与白虎催官分门读法/.test(htmlSrc) && /土墓水土同宫（土墓辰，火土墓戌为误说不取）/.test(htmlSrc) && /SKILL v3\.36/.test(htmlSrc) && /47 象典 v2\.11/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc) && /袖里乾坤》原书全编 T1–T10／A1–A2/.test(htmlSrc) && /158 节/.test(htmlSrc) && /断课资料库注入新增「袖里乾坤（按盘命中）」/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
@@ -521,7 +527,7 @@ console.log('== 贵人临辰戌三分（v2.2.7）==');
 }
 
 
-console.log('== v3.36 全量接入与按 SKILL 顺序拼装（v2.2.13）==');
+console.log('== v3.36 全量接入与按 SKILL 顺序拼装（v2.2.14）==');
 {
   check('CORE 顺序按 SKILL：总纲→47 象典→46 规则（字象前移由 SKILL 入手层完成）', window.PROMPT_CORE.startsWith('# 判据总纲：SKILL（v3.36）') && window.PROMPT_CORE.indexOf('# 判据总纲：SKILL') < window.PROMPT_CORE.indexOf('# 附：47 象典') && window.PROMPT_CORE.indexOf('# 附：47 象典') < window.PROMPT_CORE.indexOf('# 附：46 人随卦走') && /# 附：47 象典·门类坐标＋案例归纳（v2\.11/.test(window.PROMPT_CORE) && !/v2\.7 合编/.test(window.PROMPT_CORE));
   check('SKILL v3.36 与 46 v1.5 入标准档', /# 判据总纲：SKILL（v3\.36）/.test(window.PROMPT_CORE) && /46 人随卦走·理气归象规则（v1\.5/.test(window.PROMPT_CORE));
