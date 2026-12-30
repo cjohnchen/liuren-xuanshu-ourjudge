@@ -9,15 +9,30 @@ android {
     defaultConfig {
         applicationId 'com.ourjudge.liurentianshu'
         minSdk 24
-        targetSdk 34
+        targetSdk 35
         versionCode 64
         versionName '2.2.13'
+    }
+
+    signingConfigs {
+        release {
+            // 默认沿用本机标准 debug 证书，与已发布包签名一致，保证旧版可直接覆盖升级；
+            // 正式分发可通过 -PRELEASE_KEYSTORE / -PRELEASE_STORE_PASSWORD /
+            // -PRELEASE_KEY_ALIAS / -PRELEASE_KEY_PASSWORD 指定自有 keystore。
+            def ksPath = findProperty('RELEASE_KEYSTORE') ?: "${System.getProperty('user.home')}/.android/debug.keystore"
+            storeFile file(ksPath)
+            storePassword findProperty('RELEASE_STORE_PASSWORD') ?: 'android'
+            keyAlias findProperty('RELEASE_KEY_ALIAS') ?: 'androiddebugkey'
+            keyPassword findProperty('RELEASE_KEY_PASSWORD') ?: 'android'
+            enableV3Signing true
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
             shrinkResources false
+            signingConfig signingConfigs.release
         }
     }
 
@@ -28,7 +43,13 @@ android {
 
     packaging {
         resources {
-            excludes += ['META-INF/*']
+            excludes += [
+                    'META-INF/DEPENDENCIES',
+                    'META-INF/LICENSE',
+                    'META-INF/LICENSE.txt',
+                    'META-INF/NOTICE',
+                    'META-INF/NOTICE.txt'
+            ]
         }
     }
 }

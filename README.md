@@ -279,27 +279,28 @@ node tools/verify.js
 
 ## 构建
 
-需要 JDK 17+、Android SDK Platform 35 与 Build-Tools。
+需要 JDK 17+、Android SDK Platform 35 与 Build-Tools 34.0.0+。
 
 ```bash
 echo "sdk.dir=/path/to/android-sdk" > local.properties
 ./gradlew :app:assembleRelease
 ```
 
-产物：`app/build/outputs/apk/release/app-release-unsigned.apk`
+产物：`app/build/outputs/apk/release/app-release.apk`（已签名、已 zipalign 对齐，可直接安装）。
 
 > 打包前清理：`assembleRelease` 会先执行 `cleanAssetBaks` 任务，删除 `app/src/main/assets` 与 `app/build/intermediates` 下遗留的 `*.bak*`（历史备份 `prompts.js.bak-p2-103111` 曾被打进 APK）。首次打包或怀疑有残留时先跑一遍 `./gradlew clean`。
 
-签名（本仓库不包含发布密钥，请使用你自己的 keystore）：
+签名：默认沿用 Android SDK 的标准 debug 证书（`~/.android/debug.keystore`，alias `androiddebugkey`），与已发布版本保持同一签名链，可直接覆盖升级；采用 v2 + v3 签名方案。正式分发建议通过属性覆盖为自有 keystore：
 
 ```bash
-BT=$ANDROID_HOME/build-tools/35.0.0
-$BT/zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk dist/xuanshu-1.4.25-aligned.apk
-$BT/apksigner sign \
-  --ks /path/to/your-release.jks --ks-key-alias your-alias \
-  --out dist/xuanshu-1.4.25.apk dist/xuanshu-1.4.25-aligned.apk
-$BT/apksigner verify --min-sdk-version 24 dist/xuanshu-1.4.25.apk
+./gradlew :app:assembleRelease \
+  -PRELEASE_KEYSTORE=/path/to/your-release.jks \
+  -PRELEASE_STORE_PASSWORD=... \
+  -PRELEASE_KEY_ALIAS=your-alias \
+  -PRELEASE_KEY_PASSWORD=...
 ```
+
+校验：`$ANDROID_HOME/build-tools/34.0.0/apksigner verify --min-sdk-version 24 app/build/outputs/apk/release/app-release.apk`
 
 请妥善保管你自己的发布密钥；丢失后将无法直接覆盖升级已安装版本。
 
