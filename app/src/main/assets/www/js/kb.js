@@ -1,4 +1,4 @@
-/* 六壬知识资料库运行时：数据来自观变六壬资料（集应钤/理气/直指/课经/课例毕法/课体象义/取象/六亲/长生十二宫/天将乘临/分类占验/神煞词典/古籍）
+/* 六壬知识资料库运行时：数据来自观变六壬资料（集应钤/理气/直指/课经/课例毕法/课体象义/取象/六亲/长生十二宫/天将乘临/分类占验/神煞词典/古籍）＋《袖里乾坤》原书全编与取象辞典
  * 只做本地检索与匹配，不联网、不下断语。
  */
 (function(root){
@@ -16,6 +16,8 @@ const XIANGYI=root.KB_XIANGYI||{};
 const LIUQIN=root.KB_LIUQIN||{};
 const CHANGSHENG=root.KB_CHANGSHENG||{};
 const TJCL=root.KB_TJCL||{};
+const XIULI=root.KB_XIULI||{sections:[],derived:[]};
+const XIULI_ALL=(XIULI.sections||[]).concat(XIULI.derived||[]);
 const GOD_SHORT={'贵人':'贵','螣蛇':'蛇','朱雀':'雀','六合':'合','勾陈':'勾','青龙':'青','天空':'空','白虎':'虎','太常':'常','玄武':'玄','太阴':'阴','天后':'后'};
 const GOD_FULL={贵:'贵人',蛇:'螣蛇',雀:'朱雀',合:'六合',勾:'勾陈',青:'青龙',空:'天空',虎:'白虎',常:'太常',玄:'玄武',阴:'太阴',后:'天后'};
 
@@ -414,7 +416,7 @@ function hitAll(text,kws){
 function search(cat,kw){
   const kws=String(kw||'').trim().split(/\s+/).filter(Boolean);
   if(cat==='全部'&&!kws.length){
-    return [{cat:'提示',title:'输入关键词搜索全部资料，或点下方索引分类浏览',text:'',preview:'判据库 '+promptSections().length+' 节 · 课格 '+(((root.XSP&&root.XSP.CATALOG)||[]).length)+' 条 · 全部资料 + 库存案例 '+((root.CASES||[]).length)+' 案；点索引方块或选择分类即可查看'}];
+    return [{cat:'提示',title:'输入关键词搜索全部资料，或点下方索引分类浏览',text:'',preview:'判据库 '+promptSections().length+' 节 · 袖里乾坤 '+XIULI_ALL.length+' 节 · 课格 '+(((root.XSP&&root.XSP.CATALOG)||[]).length)+' 条 · 全部资料 + 库存案例 '+((root.CASES||[]).length)+' 案；点索引方块或选择分类即可查看'}];
   }
   const res=[]; const CAP=(cat==='全部'?500:5000); const counts={};
   function push(r){ if(cat==='全部'&&kws.length){ const c=r.cat||''; if((counts[c]||0)>=40) return; counts[c]=(counts[c]||0)+1; } if(res.length<CAP) res.push(r); }
@@ -521,6 +523,11 @@ function search(cat,kw){
       if(hitAll(s.title+'\n'+s.text,kws)) push({cat:'判据库',title:s.title,text:s.text,preview:previewOf(s.text,kws)});
     });
   }
+  if(want('袖里乾坤')){
+    XIULI_ALL.forEach(s=>{
+      if(hitAll(s.id+' '+s.title+'\n'+s.text,kws)) push({cat:'袖里乾坤',title:s.title,text:s.text,preview:previewOf(s.text,kws)});
+    });
+  }
   if(want('课格')){
     const cat=(root.XSP&&root.XSP.CATALOG)||[];
     cat.forEach(c=>{
@@ -588,6 +595,7 @@ function indexList(){
   const cases=(root.CASES||[]).length;
   const arr=[
     {cat:'判据库',name:'判据库 · 全量分节',n:promptSections().length,desc:'判据总则／六十一条铁律／门判据／象典／取象增强'},
+    {cat:'袖里乾坤',name:'袖里乾坤 · 原书全编',n:XIULI_ALL.length,desc:'徐伟刚原书 T1–T10／A1–A2 逐节＋33／34／36／37 取象辞典'},
     {cat:'课格',name:'课格 · 300 格',n:cats,desc:'课经64 · 毕法100 · 杂格等：判据＋读法＋出处'},
     {cat:'课经',name:'课经',n:Object.keys(KEJING.content||{}).length,desc:'古法课体原文与释义'},
     {cat:'课例毕法',name:'课例毕法',n:Object.keys(KELIBIFA.content||{}).length,desc:'毕法百句：题注与正格'},
@@ -665,6 +673,7 @@ function knowledgeEntries(){
   SHENSHA.forEach(e=>push('神煞词典',e.name,e.text));
   gujiSections().forEach(s=>push('古籍','《'+s.book+'》 · '+s.head,s.text));
   promptSections().forEach(s=>push('判据库',s.title,s.text));
+  XIULI_ALL.forEach(s=>push('袖里乾坤',s.title,s.text));
   patternEntries().forEach(e=>push('课格',e.title,e.text,{_pat:e._pat}));
   knEntriesCache=out;
   return out;
@@ -685,7 +694,7 @@ function retrieve(query,limit){
       if(h) hit++;
     }
     if(hit>0){
-      const bonus={判据库:2,课格:3,课经:3,课体象义:2,课例毕法:2,分类占验:1,神煞词典:1,古籍:1}[e.cat]||0;
+      const bonus={判据库:2,袖里乾坤:2,课格:3,课经:3,课体象义:2,课例毕法:2,分类占验:1,神煞词典:1,古籍:1}[e.cat]||0;
       scored.push({e:e,s:s+bonus+hit});
     }
   }
@@ -722,7 +731,7 @@ function relatedTerms(entry){
   const add=t=>{ t=String(t||'').trim(); if(t.length>=2&&terms.indexOf(t)<0) terms.push(t); };
   const dm=/([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])/.exec(title)||/([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])/.exec(text.slice(0,300));
   if(dm) add(dm[1]);
-  title.replace(/^(集应钤|理气|直指|课经|课例毕法|课体象义|取象|六亲|长生十二宫|天将乘临|分类占验|占验古例|神煞词典|古籍|判据库|课格)\s*·\s*/,'')
+  title.replace(/^(集应钤|理气|直指|课经|课例毕法|课体象义|取象|六亲|长生十二宫|天将乘临|分类占验|占验古例|神煞词典|古籍|判据库|袖里乾坤|课格)\s*·\s*/,'')
     .split(/[\s·／\/、，,：:（）()\[\]【】]+/).forEach(p=>{
       p=p.replace(/^(日干上|日干|干上)/,'').replace(/(日干上|日干|干上|课体|课经|课格|法|篇|条)$/,'');
       if(p.length>=2&&!/^\d+$/.test(p)) add(p);
@@ -796,7 +805,7 @@ function stats(){
   Object.keys(KETI).forEach(d=>Object.keys(KETI[d]).forEach(g=>{ ketiCount+=Object.keys(KETI[d][g]).length; }));
   let gujiChars=0; GUJI.forEach(b=>gujiChars+=String(b.markdown||'').length);
   let tjclCount=0; Object.keys(TJCL).forEach(g=>{ tjclCount+=Object.keys(TJCL[g]||{}).length; });
-  return '集应钤 '+Object.keys(JIYIN).length+' 课 · 理气 720 局 · 直指 720 篇 · 课经 '+Object.keys(KEJING.content||{}).length+' 篇 · 课例毕法 '+Object.keys(KELIBIFA.content||{}).length+' 句 · 课体象义 '+ketiCount+' 条 · 取象 '+Object.keys(XIANGYI).length+' 条 · 六亲 '+Object.keys(LIUQIN).length+' 类 · 长生十二宫 '+Object.keys(CHANGSHENG).length+' 宫 · 天将乘临 '+tjclCount+' 条 · 分类占验 '+(FLZ.entries||[]).length+' 条 · 占验古例 '+(FLZ.cases||[]).length+' 条 · 神煞词典 '+SHENSHA.length+' 条 · 古籍 '+GUJI.length+' 部（'+Math.round(gujiChars/10000)+'万字） · 判据库 '+promptSections().length+' 节 · 课格 '+(((root.XSP&&root.XSP.CATALOG)||[]).length)+' 条 · 库存案例 '+((root.CASES||[]).length)+' 案';
+  return '袖里乾坤 '+XIULI_ALL.length+' 节（T1–T10／A1–A2＋辞典） · 集应钤 '+Object.keys(JIYIN).length+' 课 · 理气 720 局 · 直指 720 篇 · 课经 '+Object.keys(KEJING.content||{}).length+' 篇 · 课例毕法 '+Object.keys(KELIBIFA.content||{}).length+' 句 · 课体象义 '+ketiCount+' 条 · 取象 '+Object.keys(XIANGYI).length+' 条 · 六亲 '+Object.keys(LIUQIN).length+' 类 · 长生十二宫 '+Object.keys(CHANGSHENG).length+' 宫 · 天将乘临 '+tjclCount+' 条 · 分类占验 '+(FLZ.entries||[]).length+' 条 · 占验古例 '+(FLZ.cases||[]).length+' 条 · 神煞词典 '+SHENSHA.length+' 条 · 古籍 '+GUJI.length+' 部（'+Math.round(gujiChars/10000)+'万字） · 判据库 '+promptSections().length+' 节 · 课格 '+(((root.XSP&&root.XSP.CATALOG)||[]).length)+' 条 · 库存案例 '+((root.CASES||[]).length)+' 案';
 }
 
 root.KB={match,makeSources,search,stats,liqiText,zhizhiText,ketiDetailText,kejingText,kelibifaText,xiangyiText,liuqinText,changshengText,tjclText,matchKeti,matchKejing,matchKelibifa,matchXiangyi,matchLiuqin,matchChangsheng,matchTjcl,matchShensha,gujiSections,flzCategoriesForGate,indexList,retrieve,relatedCases,relatedForCase,relatedTerms,caseText,caseMatchText,caseEntry,queryTerms,promptSections,patternEntries};

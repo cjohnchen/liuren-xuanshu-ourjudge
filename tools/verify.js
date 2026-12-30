@@ -267,17 +267,17 @@ check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/p
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.10 关于版本', /v2\.2\.10/.test(htmlSrc) && !/v2\.2\.9/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.10';/.test(appSrc) && /内置判据库 2\.2\.10/.test(htmlSrc) && /versionCode 61/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /versionName '2\.2\.10'/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /"version": "2\.2\.10"/.test(fs.readFileSync(path.join(__dirname, '..', 'desktop/package.json'), 'utf8')));
+check('2.2.11 关于版本', /v2\.2\.11/.test(htmlSrc) && !/v2\.2\.10/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.11';/.test(appSrc) && /内置判据库 2\.2\.11/.test(htmlSrc) && /versionCode 62/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /versionName '2\.2\.11'/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /"version": "2\.2\.11"/.test(fs.readFileSync(path.join(__dirname, '..', 'desktop/package.json'), 'utf8')));
 check('v2.2.4 默认模型 deepseek-flash（deepseek-chat 已停用）', /aiModel: 'deepseek-flash'/.test(appSrc) && /placeholder="deepseek-flash" list="ai-model-list"/.test(htmlSrc) && /deepseek-v4-pro/.test(htmlSrc) && !/placeholder="deepseek-chat"/.test(htmlSrc));
-check('v2.2.10 关于页判据描述已更新（v3.35，SKILL 入手层字象前移＋禄虎分门读＋闭口／贵人三分）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.35：SKILL 入手层已前移字象逐字落位、禄乘白虎与白虎催官分门读法/.test(htmlSrc) && /47 象典 v2\.11/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc));
+check('v2.2.11 关于页判据与知识库描述（v3.35＋袖里乾坤全编 158 节）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.35：SKILL 入手层已前移字象逐字落位、禄乘白虎与白虎催官分门读法/.test(htmlSrc) && /47 象典 v2\.11/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc) && /袖里乾坤》原书全编 T1–T10／A1–A2/.test(htmlSrc) && /158 节/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
 const syncBad = [];
 for (const f of ['engine.js', 'analyze.js', 'triggers.js', 'app.js',
   'kb.js', 'kb-jiyin.js', 'kb-liqi.js', 'kb-zhizhi.js', 'kb-keti.js', 'kb-kejing.js', 'kb-kelibifa.js',
-  'kb-xiangyi.js', 'kb-liuqin.js', 'kb-shierzhangsheng.js', 'kb-tianjiangchenglin.js', 'kb-flz.js', 'kb-shensha.js', 'kb-guji.js']) {
+  'kb-xiangyi.js', 'kb-liuqin.js', 'kb-shierzhangsheng.js', 'kb-tianjiangchenglin.js', 'kb-flz.js', 'kb-shensha.js', 'kb-guji.js', 'kb-xiuliqiankun.js']) {
   try {
     if (!fs.readFileSync(path.join(wwwDir, 'js', f)).equals(fs.readFileSync(path.join(desktopJs, f)))) syncBad.push(f);
   } catch (e) { syncBad.push(f + ':missing'); }
@@ -509,7 +509,7 @@ console.log('== 贵人临辰戌三分（v2.2.7）==');
 }
 
 
-console.log('== v3.35 全量接入与按 SKILL 顺序拼装（v2.2.10）==');
+console.log('== v3.35 全量接入与按 SKILL 顺序拼装（v2.2.11）==');
 {
   check('CORE 顺序按 SKILL：总纲→47 象典→46 规则（字象前移由 SKILL 入手层完成）', window.PROMPT_CORE.startsWith('# 判据总纲：SKILL（v3.35）') && window.PROMPT_CORE.indexOf('# 判据总纲：SKILL') < window.PROMPT_CORE.indexOf('# 附：47 象典') && window.PROMPT_CORE.indexOf('# 附：47 象典') < window.PROMPT_CORE.indexOf('# 附：46 人随卦走') && /# 附：47 象典·门类坐标＋案例归纳（v2\.11/.test(window.PROMPT_CORE) && !/v2\.7 合编/.test(window.PROMPT_CORE));
   check('SKILL v3.35 与 46 v1.5 入标准档', /# 判据总纲：SKILL（v3\.35）/.test(window.PROMPT_CORE) && /46 人随卦走·理气归象规则（v1\.5/.test(window.PROMPT_CORE));
@@ -555,7 +555,7 @@ console.log('== 禄乘白虎与白虎催官分门读法（2026-12-29 勘误）==
 console.log('== 知识资料库与断课注入（本地版）==');
 {
   for (const f of ['kb-jiyin.js', 'kb-liqi.js', 'kb-zhizhi.js', 'kb-keti.js', 'kb-kejing.js', 'kb-kelibifa.js',
-    'kb-xiangyi.js', 'kb-liuqin.js', 'kb-shierzhangsheng.js', 'kb-tianjiangchenglin.js', 'kb-flz.js', 'kb-shensha.js', 'kb-guji.js', 'kb.js']) {
+    'kb-xiangyi.js', 'kb-liuqin.js', 'kb-shierzhangsheng.js', 'kb-tianjiangchenglin.js', 'kb-flz.js', 'kb-shensha.js', 'kb-guji.js', 'kb-xiuliqiankun.js', 'kb.js']) {
     require(path.join(root, 'js', f));
   }
   const KB = window.KB;
@@ -563,6 +563,33 @@ console.log('== 知识资料库与断课注入（本地版）==');
   check('知识库全文检索与学问检索可用', KB.search('全部', '伏吟').length > 0 && KB.retrieve('伏吟课怎么断', 5).length > 0);
   check('知识库页与 AI 学问入口已接入', htmlSrc.includes('screen-kb') && htmlSrc.includes('kb-learn-card') && htmlSrc.includes('data-tab="kb"') && /<script src="js\/kb\.js">/.test(htmlSrc));
   check('断课资料库注入与可选来源已接入', appSrc.includes('function kbContextFor(') && appSrc.includes('var KB_SOURCES') && appSrc.includes("'#kb-opts'") && appSrc.includes('kbContextFor(p, state.cat)'));
+
+  /* 《袖里乾坤》原书全编＋派生辞典进知识库 */
+  const XL = window.KB_XIULI || { sections: [], derived: [] };
+  const xlIds = (XL.sections || []).map(e => e.id);
+  const needCh = ['T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'A1', 'A2'];
+  check('袖里乾坤原书 T5–T10／A1–A2 逐节齐全',
+    needCh.every(k => xlIds.some(id => id === k || id.startsWith(k + '.'))),
+    'T5=' + xlIds.filter(i => i === 'T5' || i.startsWith('T5.')).length +
+    ' T6=' + xlIds.filter(i => i === 'T6' || i.startsWith('T6.')).length +
+    ' T7=' + xlIds.filter(i => i === 'T7' || i.startsWith('T7.')).length +
+    ' T8=' + xlIds.filter(i => i === 'T8' || i.startsWith('T8.')).length +
+    ' T9=' + xlIds.filter(i => i === 'T9' || i.startsWith('T9.')).length +
+    ' T10=' + xlIds.filter(i => i === 'T10' || i.startsWith('T10.')).length +
+    ' A1=' + xlIds.filter(i => i === 'A1' || i.startsWith('A1.')).length +
+    ' A2=' + xlIds.filter(i => i === 'A2' || i.startsWith('A2.')).length);
+  check('袖里乾坤派生辞典 33／34／36／37 全文齐全',
+    ['33', '34', '36', '37'].every(c => (XL.derived || []).some(e => e.id === c + ':' + c)) &&
+    (XL.derived || []).length >= 40);
+  check('袖里乾坤分类浏览、全文检索与 AI 学问检索可用',
+    KB.indexList().some(t => t.cat === '袖里乾坤' && t.n === (XL.sections || []).length + (XL.derived || []).length) &&
+    KB.search('袖里乾坤', '').length === (XL.sections || []).length + (XL.derived || []).length &&
+    KB.search('袖里乾坤', '天将设置原理').length > 0 &&
+    KB.search('全部', '论禄元').some(e => e.cat === '袖里乾坤') &&
+    KB.retrieve('天将设置原理是什么', 5).some(e => e.cat === '袖里乾坤'));
+  check('知识库页已挂袖里乾坤分类与数据脚本',
+    htmlSrc.includes('<option value="袖里乾坤">') && /<script src="js\/kb-xiuliqiankun\.js">/.test(htmlSrc) &&
+    /袖里乾坤 \d+ 节/.test(KB.stats()));
 }
 
 console.log('== 十四门类（盘面工具与触发判据）==');
