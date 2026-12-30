@@ -8,7 +8,7 @@
   app/src/main/assets/www/data/prompts.js（桌面副本 desktop/www/data/prompts.js 由 cp 同步）
 
 结构：
-  PROMPT_CORE = SKILL.md（v3.35，去掉 version 行，补 app 入手八行措辞；入手层已前移字象逐字落位）
+  PROMPT_CORE = SKILL.md（v3.36，去掉 version 行，补 app 入手八行措辞；入手层已前移字象逐字落位）
                 + 47 象典全文（v2.11，随 SKILL 之后；§一 速查／§三 各门坐标／§九 拟象补遗 546 条＋邵案／禄虎／古案补象）
                 + 46 人随卦走·理气归象规则全文（v1.5；五步先行＋镜雪婚/失/官/讼人随卦走几步）
   PROMPT_FULL = PROMPT_CORE + 全量判据（02／14／03／01／30／27／41／45／42／31／35；46/47 已并入 CORE 不重复）
@@ -70,8 +70,8 @@ def main():
     skill_doc = app_skill_doc(skill).rstrip('\n')
 
     t46 = read(os.path.join(SKILL_REPO, 'references', '46_人随卦走理气归象规则.md')).rstrip('\n')
-    # 按 SKILL v3.35 顺序：SKILL 总纲（入手层已前移字象逐字落位）→ 47 象典 → 46 五步先行规则
-    core = ('# 判据总纲：SKILL（v3.35）\n\n' + skill_doc + '\n'
+    # 按 SKILL v3.36 顺序：SKILL 总纲（入手层已前移字象逐字落位）→ 47 象典 → 46 五步先行规则
+    core = ('# 判据总纲：SKILL（v3.36）\n\n' + skill_doc + '\n'
             + '\n---\n# 附：47 象典·门类坐标＋案例归纳（v2.11；§一 速查／§三 各门坐标／§九 拟象补遗 546 条＋邵案／禄虎／古案补象）\n\n' + t47 + '\n'
             + '\n---\n# 附：46 人随卦走·理气归象规则（v1.5；五步先行＋镜雪婚/失/官/讼人随卦走几步：认形→落事→字象→成象→断→办法；未走完五步，不启用门内硬否与基率）\n\n' + t46 + '\n')
     full = core

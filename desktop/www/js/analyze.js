@@ -171,7 +171,7 @@
     lines.push('流派取法：');
     lines.push('1. 涉害取用：按孟仲季取用——孟深、仲浅、季休；同深取见机／察微。');
     lines.push('2. 天乙贵人：口诀「' + GUI_REN_VERSE + '」。');
-    lines.push('3. 五行长生：水土同宫（土起申），不分阴阳、一律顺行；胎神用五行派火土同宫（甲乙酉、丙丁戊己子、庚辛卯、壬癸午，戊己胎子），十干派（阴干逆行）只作括号对照，不作断；除日禄外，不以十干派断长生、墓、死、绝、胎神；墓只认五行墓（金丑、木未、水辰、火土戌），十干墓（阴干逆行，如辛辰、乙戌）仅作括号对照，不作断。');
+    lines.push('3. 五行长生：水土同宫（土起申），不分阴阳、一律顺行；胎神用五行派火土同宫（甲乙酉、丙丁戊己子、庚辛卯、壬癸午，戊己胎子），十干派（阴干逆行）只作括号对照，不作断；除日禄外，不以十干派断长生、墓、死、绝、胎神；墓只认五行墓（金丑、木未、火戌、水土辰，水土同宫，不取戌），十干墓（阴干逆行，如辛辰、乙戌）仅作括号对照，不作断。');
     if (pan && SEASON_MONTH_WX[pan.jian]) {
       const dw = XS.WX_G[pan.dayGan] || (pan.wangshuai && pan.wangshuai.dayWx) || '';
       const monthState = (pan.wangshuai && pan.wangshuai.state) || wxStateByMonth(dw, XS.WX_Z[pan.jian]);
@@ -332,7 +332,7 @@
 
   /* ---------------- 盘面事实卡 ---------------- */
   const SHI_GAN_MU = XS.SHI_GAN_MU || { 甲: '未', 乙: '戌', 丙: '戌', 丁: '丑', 戊: '戌', 己: '丑', 庚: '丑', 辛: '辰', 壬: '辰', 癸: '未' };
-  const WX_MU = XS.WX_MU || { 木: '未', 火: '戌', 土: '戌', 金: '丑', 水: '辰' };
+  const WX_MU = XS.WX_MU || { 木: '未', 火: '戌', 土: '辰', 金: '丑', 水: '辰' };
 
   function wxStateOf(pan, zhi) {
     const mw = XS.WX_Z[pan.jian] || '土';

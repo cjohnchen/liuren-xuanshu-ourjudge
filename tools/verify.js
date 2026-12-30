@@ -192,7 +192,19 @@ check('AI 输出强制判前七填', /逐行写出「判前强制七填」七行
 check('1.2.5 断前背景确认', /aiContextQuestions/.test(appSrc) && /openAiContextDialog/.test(appSrc) && /用户补充背景/.test(appSrc) && /断前背景确认/.test(appSrc));
 check('1.2.5 案例应验反馈与判据版本', /openFeedbackSaved/.test(appSrc) && /promptVersionLabel/.test(appSrc) && /methodNoteForPan/.test(appSrc) && /应验反馈/.test(appSrc));
 check('邵案断语提示词', /var AI_SHAO_SYSTEM =/.test(appSrc) && /邵案断语拟写助手/.test(appSrc) && /先断后课，起笔直截/.test(appSrc) && /课理成链/.test(appSrc) && /类神直指/.test(appSrc) && /分程与救应/.test(appSrc) && /应期有法/.test(appSrc) && /不改原有结论与把握/.test(appSrc) && /不新增原有断课没有的象义、神煞或应期/.test(appSrc) && /首句为总断/.test(appSrc));
-check('AI/邵案提示词明示墓派别', /墓只认五行墓（金墓丑、木墓未、水墓辰、火土墓戌）/.test(appSrc) && /不得写成「辰为辛墓」/.test(appSrc) && /墓一律按五行墓（金丑、木未、水辰、火土戌）/.test(appSrc));
+check('AI/邵案提示词明示墓派别（水土同宫土墓辰，不取戌）', /墓只认五行墓（金墓丑、木墓未、火墓戌、水墓辰、土墓辰，水土同宫，不取戌）/.test(appSrc) && /不得写成「辰为辛墓」/.test(appSrc) && /墓一律按五行墓（金丑、木未、火戌、水土辰，水土同宫，不取戌）/.test(appSrc));
+const wuPan = XS.qiPan({ manual: true, day: '戊子', jiang: '子', shi: '午', jian: '子', ming: '卯', nian: '午' });
+const jiPan = XS.qiPan({ manual: true, day: '己丑', jiang: '子', shi: '午', jian: '子', ming: '卯', nian: '午' });
+check('土墓水土同宫：排盘/事实卡/课格全链路落辰，火土墓戌零残留',
+  XS.WX_MU['土'] === '辰' && XSA.dayTombsOf(wuPan).wx === '辰' && XSA.dayTombsOf(jiPan).wx === '辰' &&
+  wuPan.shensha['辰'].some((x) => x.name === '墓神') && !wuPan.shensha['戌'].some((x) => x.name === '墓神') &&
+  jiPan.shensha['辰'].some((x) => x.name === '墓神') && !jiPan.shensha['戌'].some((x) => x.name === '墓神') &&
+  !promptsSrc.includes('；另说戌，遇原文并存') && !promptsSrc.includes('戊己土墓从水取辰；与「火土同宫戌」旧说两派') && !promptsSrc.includes('火土墓戌）') &&
+  promptsSrc.includes('土墓辰，水土同宫，不取戌') &&
+  !appSrc.includes('火土墓戌') && !trigSrc.includes('火土墓戌') &&
+  !fs.readFileSync(path.join(wwwDir, 'js/analyze.js'), 'utf8').includes('火土戌') &&
+  !fs.readFileSync(path.join(wwwDir, 'js/patterns.js'), 'utf8').includes("土: '戌'") &&
+  !fs.readFileSync(path.join(wwwDir, 'js/triggers.js'), 'utf8').includes("土: '戌'"));
 check('邵案断语接入与保存', /function buildShaoPrompt/.test(appSrc) && /function runAiShao/.test(appSrc) && /requestAI\(AI_SHAO_SYSTEM/.test(appSrc) && /state\.ai\.shao\b/.test(appSrc) && /data-shao-copy/.test(appSrc) && /## 邵案断语/.test(appSrc) && /\【邵案断语\】/.test(appSrc) && /shao: typeof ai\.shao === 'string'/.test(appSrc) && /shao: typeof s\.ai\.shao === 'string'/.test(appSrc) && /state\.ai\.shao = ''/.test(appSrc) && /on\('#btn-ai-shao', 'click', runAiShao\)/.test(appSrc));
 check('1.2.5 判据库事理链与流派取法', promptsSrc.includes('事理链与要素定位') && promptsSrc.includes('十四门事理链模板') && promptsSrc.includes('甲戊庚牛羊') && promptsSrc.includes('水土同宫'));
 check('第二批判据已入核心与全量', promptsSrc.includes('冯案混合门盲测批（18 案）') && promptsSrc.includes('官鬼两现') && promptsSrc.includes('新平台生不生我') && promptsSrc.includes('贷款／批款') && promptsSrc.includes('绝处逢生') && promptsSrc.includes('婚门问法分层') && promptsSrc.includes('朱雀与父母并取') && promptsSrc.includes('p(男)=0.5'));
@@ -267,10 +279,10 @@ check('prompts.js 桌面副本同步', fs.readFileSync(path.join(wwwDir, 'data/p
 const htmlSrc = fs.readFileSync(path.join(wwwDir, 'index.html'), 'utf8');
 check('页面脚本顺序', htmlSrc.indexOf('js/analyze.js') > 0 && htmlSrc.indexOf('js/triggers.js') > htmlSrc.indexOf('js/analyze.js') && htmlSrc.indexOf('js/app.js') > htmlSrc.indexOf('js/triggers.js'));
 check('指定时间年月日时下拉', /id="in-year"/.test(htmlSrc) && /id="in-month"/.test(htmlSrc) && /id="in-day"/.test(htmlSrc) && /id="in-hour"/.test(htmlSrc) && !/id="in-date"/.test(htmlSrc) && /fillTimeSelects/.test(appSrc) && /readManualTime/.test(appSrc));
-check('2.2.12 关于版本', /v2\.2\.12/.test(htmlSrc) && !/v2\.2\.11/.test(htmlSrc));
-check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.12';/.test(appSrc) && /内置判据库 2\.2\.12/.test(htmlSrc) && /versionCode 63/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /versionName '2\.2\.12'/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /"version": "2\.2\.12"/.test(fs.readFileSync(path.join(__dirname, '..', 'desktop/package.json'), 'utf8')));
+check('2.2.13 关于版本', /v2\.2\.13/.test(htmlSrc) && !/v2\.2\.12/.test(htmlSrc));
+check('APP_VERSION 与关于页一致', /var APP_VERSION = '2\.2\.13';/.test(appSrc) && /内置判据库 2\.2\.13/.test(htmlSrc) && /versionCode 64/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /versionName '2\.2\.13'/.test(fs.readFileSync(path.join(__dirname, '..', 'app/build.gradle'), 'utf8')) && /"version": "2\.2\.13"/.test(fs.readFileSync(path.join(__dirname, '..', 'desktop/package.json'), 'utf8')));
 check('v2.2.4 默认模型 deepseek-flash（deepseek-chat 已停用）', /aiModel: 'deepseek-flash'/.test(appSrc) && /placeholder="deepseek-flash" list="ai-model-list"/.test(htmlSrc) && /deepseek-v4-pro/.test(htmlSrc) && !/placeholder="deepseek-chat"/.test(htmlSrc));
-check('v2.2.12 关于页判据与知识库描述（v3.35＋袖里乾坤全编 158 节＋断课按盘命中注入）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.35：SKILL 入手层已前移字象逐字落位、禄乘白虎与白虎催官分门读法/.test(htmlSrc) && /47 象典 v2\.11/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc) && /袖里乾坤》原书全编 T1–T10／A1–A2/.test(htmlSrc) && /158 节/.test(htmlSrc) && /断课资料库注入新增「袖里乾坤（按盘命中）」/.test(htmlSrc));
+check('v2.2.13 关于页判据与知识库描述（v3.36＋土墓水土同宫＋袖里乾坤全编 158 节＋断课按盘命中注入）', !/v3\.12：47 象典 v2\.5/.test(htmlSrc) && /判据库 v3\.36：SKILL 入手层已前移字象逐字落位、禄乘白虎与白虎催官分门读法/.test(htmlSrc) && /土墓水土同宫（土墓辰，火土墓戌为误说不取）/.test(htmlSrc) && /SKILL v3\.36/.test(htmlSrc) && /47 象典 v2\.11/.test(htmlSrc) && /46 理气归象全文/.test(htmlSrc) && /闭口按日旬取旬尾/.test(htmlSrc) && /贵人临辰戌分临身／入宅／入狱/.test(htmlSrc) && /袖里乾坤》原书全编 T1–T10／A1–A2/.test(htmlSrc) && /158 节/.test(htmlSrc) && /断课资料库注入新增「袖里乾坤（按盘命中）」/.test(htmlSrc));
 check('邵案断语独立一栏', /id="ai-shao-box"/.test(htmlSrc) && /id="btn-ai-shao"/.test(htmlSrc) && /id="ai-shao-output"/.test(htmlSrc) && /<h4>邵案断语/.test(htmlSrc) && /只改文风，不改结论/.test(htmlSrc) && /\.ai-shao-output\{/.test(fs.readFileSync(path.join(wwwDir, 'css/app.css'), 'utf8')));
 check('邵案断语可选择生成', /id="ai-shao-auto"/.test(htmlSrc) && /id="ai-ctx-shao"/.test(appSrc) && /同时生成邵案断语/.test(appSrc) && /wantShaoFromDialog/.test(appSrc) && /doRunAiDuan\('', wantShao\)/.test(appSrc) && /doRunAiDuan\(lines\.length \? lines\.join\('\\n'\) : '', wantShao\)/.test(appSrc) && /function doRunAiDuan\(contextText, wantShao\)/.test(appSrc) && /if \(autoShao\) setTimeout/.test(appSrc) && /settings\.aiShao = settings\.aiShao !== false/.test(appSrc) && /aiShao: true/.test(appSrc));
 const desktopJs = path.join(__dirname, '..', 'desktop/www/js');
@@ -509,14 +521,15 @@ console.log('== 贵人临辰戌三分（v2.2.7）==');
 }
 
 
-console.log('== v3.35 全量接入与按 SKILL 顺序拼装（v2.2.12）==');
+console.log('== v3.36 全量接入与按 SKILL 顺序拼装（v2.2.13）==');
 {
-  check('CORE 顺序按 SKILL：总纲→47 象典→46 规则（字象前移由 SKILL 入手层完成）', window.PROMPT_CORE.startsWith('# 判据总纲：SKILL（v3.35）') && window.PROMPT_CORE.indexOf('# 判据总纲：SKILL') < window.PROMPT_CORE.indexOf('# 附：47 象典') && window.PROMPT_CORE.indexOf('# 附：47 象典') < window.PROMPT_CORE.indexOf('# 附：46 人随卦走') && /# 附：47 象典·门类坐标＋案例归纳（v2\.11/.test(window.PROMPT_CORE) && !/v2\.7 合编/.test(window.PROMPT_CORE));
-  check('SKILL v3.35 与 46 v1.5 入标准档', /# 判据总纲：SKILL（v3\.35）/.test(window.PROMPT_CORE) && /46 人随卦走·理气归象规则（v1\.5/.test(window.PROMPT_CORE));
+  check('CORE 顺序按 SKILL：总纲→47 象典→46 规则（字象前移由 SKILL 入手层完成）', window.PROMPT_CORE.startsWith('# 判据总纲：SKILL（v3.36）') && window.PROMPT_CORE.indexOf('# 判据总纲：SKILL') < window.PROMPT_CORE.indexOf('# 附：47 象典') && window.PROMPT_CORE.indexOf('# 附：47 象典') < window.PROMPT_CORE.indexOf('# 附：46 人随卦走') && /# 附：47 象典·门类坐标＋案例归纳（v2\.11/.test(window.PROMPT_CORE) && !/v2\.7 合编/.test(window.PROMPT_CORE));
+  check('SKILL v3.36 与 46 v1.5 入标准档', /# 判据总纲：SKILL（v3\.36）/.test(window.PROMPT_CORE) && /46 人随卦走·理气归象规则（v1\.5/.test(window.PROMPT_CORE));
+  check('SKILL v3.36 土墓水土同宫附条入 CORE/FULL', window.PROMPT_CORE.includes('## 附：土墓水土同宫') && window.PROMPT_CORE.includes('「火土墓戌」为误说，不取') && window.PROMPT_FULL.includes('## 附：土墓水土同宫') && window.PROMPT_FULL.includes('土墓辰，水土同宫，不取戌'));
   const jingxue = ['人随卦走·人物定位', 'R2.4a', 'R2.6a', 'R2.6b', 'R2.6c', '镜雪婚门 71 案', '镜雪失物 56 案', '镜雪官门 60 案', '镜雪讼门 37 案'];
   check('镜雪人随卦走断课几步全入标准档', jingxue.every((w) => window.PROMPT_CORE.includes(w)), JSON.stringify(jingxue.filter((w) => !window.PROMPT_CORE.includes(w))));
   const v334full = ['邵案补象', '古案补象', '禄不作兄弟、非劫财、不主竞争', '惊恐不宁、禄位或名分恐失、饭碗不稳', '观变失物古案 48', '陈公献官案深化', '镜雪讼门 37 案·人随卦走看盘法', '镜雪官门 60 案·人随卦走看盘法', '镜雪失物 56 案·人随卦走看盘法', '镜雪婚门 71 案·人随卦走看盘法'];
-  check('v3.35 全量判据（补遗＋镜雪四门）入全量档', v334full.every((w) => window.PROMPT_FULL.includes(w)), JSON.stringify(v334full.filter((w) => !window.PROMPT_FULL.includes(w))));
+  check('v3.36 全量判据（补遗＋镜雪四门＋土墓水土同宫）入全量档', v334full.every((w) => window.PROMPT_FULL.includes(w)), JSON.stringify(v334full.filter((w) => !window.PROMPT_FULL.includes(w))));
   check('全量档含 31 案例库与 35 神煞六亲取象', /# 全量判据：案例库/.test(window.PROMPT_FULL) && /# 全量判据：神煞六亲取象/.test(window.PROMPT_FULL));
   const gb = window.CASES.filter((c) => /^观变/.test(c.src || ''));
   check('案例库 2557 案（去邵案＋汇选，入观变 902）', window.CASES.length === 2557 && !window.CASES.some((c) => c.src === '邵案' || c.src === '汇选') && gb.length === 902 && gb.every((c) => c.text && c.q), 'gb=' + gb.length + ' total=' + window.CASES.length);
