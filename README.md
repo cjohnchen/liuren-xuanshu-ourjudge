@@ -1,6 +1,6 @@
 # 大六壬·玄枢（我方判据版）· liuren-xuanshu-ourjudge
 
-> 当前版本 **v2.2.14**（versionCode 65，2026-12-30）——Gradle 构建配置修复（wrapper 改腾讯镜像并放宽超时至 60s、targetSdk 35、release 签名纳入 gradle 并支持 `-PRELEASE_*` 覆盖自有 keystore、精确化 META-INF 排除、gradle.properties 清理与构建缓存；`cleanAssetBaks` 保持原样）；承 v2.2.13 判据库 **v3.36** 全量接入：土墓水土同宫（五行墓木未、火戌、金丑、水土辰，土墓辰，「火土墓戌」为误说不取），排盘 `engine.js`／课格 `patterns.js`／触发与事实卡兜底墓表全链路落辰，十干墓仅括号对照、胎神火土同宫不动；承 v2.2.11 知识库《袖里乾坤》原书全编 T1–T10／A1–A2 与 33／34／36／37 辞典（158 节约 17.4 万字）；断课资料库注入新增「袖里乾坤（按盘命中）」开关，按门类取 A2 本门断法／实例、按盘上实际天将／六亲／神煞／月将取 T5–T10 对应节、附 A1 应期与趋避，分层轮转 ≤8000 字，冲突时仍以判据库与铁律为准；v2.2.12 时判据库 v3.35 与断课判据流 prompts.js 不动（本版随 v3.36 重建 prompts.js）；案例库 2557 案。
+> 当前版本 **v2.2.15**（versionCode 66，2027-01-02）——判据库 **v3.38** 全量接入：承 v3.37 镜雪六类课体实测读法（`30` 六 6.0–6.7、`46` 升 v1.6、SKILL 附条与入手层补句），v3.38 校订 47 象典「闭口」归断语、非神煞（47 升 v2.12），`prompts.js` CORE／FULL 随源重建；承 v2.2.14 Gradle 构建配置修复（wrapper 改腾讯镜像并放宽超时至 60s、targetSdk 35、release 签名纳入 gradle 并支持 `-PRELEASE_*` 覆盖自有 keystore、精确化 META-INF 排除、gradle.properties 清理与构建缓存；`cleanAssetBaks` 保持原样）；承 v2.2.13 判据库 **v3.36** 全量接入：土墓水土同宫（五行墓木未、火戌、金丑、水土辰，土墓辰，「火土墓戌」为误说不取），排盘 `engine.js`／课格 `patterns.js`／触发与事实卡兜底墓表全链路落辰，十干墓仅括号对照、胎神火土同宫不动；承 v2.2.11 知识库《袖里乾坤》原书全编 T1–T10／A1–A2 与 33／34／36／37 辞典（158 节约 17.4 万字）；断课资料库注入新增「袖里乾坤（按盘命中）」开关，按门类取 A2 本门断法／实例、按盘上实际天将／六亲／神煞／月将取 T5–T10 对应节、附 A1 应期与趋避，分层轮转 ≤8000 字，冲突时仍以判据库与铁律为准；v2.2.12 时判据库 v3.35 与断课判据流 prompts.js 不动（本版随 v3.36 重建 prompts.js）；案例库 2557 案。
 
 > 本仓库以天枢「大六壬·玄枢」1.4.25 为界面/内核/案例基底，AI 断课改用我方 4.0 判据体系。天枢原项目见 cjohnchen/tianshu。
 
@@ -9,7 +9,7 @@
 - **判据**：`assets/www/data/prompts.js`、`desktop/www/data/prompts.js` 由天枢自带判据替换为**我方 4.0 判据**（PROMPT_CORE / PROMPT_FULL / PROMPT_ORACLE 三段，含凡占总诀、十八门看法细目、十八门类神诸煞、寻源编五卡）。
 - **断课拼装**：`app.js` 的 `aiSystemFor()` 改为我方拼装 = principles 12 条铁律 + 判据正文 + ORACLE 恒拼 + 课体辞典（`pattern-digest.js`，新增）+ 输出顺序。
 - **旁路天枢硬检**：`XST.checkOutput` 已旁路（`if (false && ...)`），断课首轮结果即为最终结果，不再被天枢「六项硬检/十四项格式」二次改写。
-- **版本**：Android `versionCode 65 / versionName 2.2.14`（包名 com.ourjudge.liurentianshu）；Windows 为 Electron 便携版。
+- **版本**：Android `versionCode 66 / versionName 2.2.15`（包名 com.ourjudge.liurentianshu）；Windows 为 Electron 便携版。
 
 界面、起课、盘面、案例（全量 2557 案，含观变 902）、我的等功能**全部保持天枢原样**，我方原版仓库与 APK 不受影响。
 
